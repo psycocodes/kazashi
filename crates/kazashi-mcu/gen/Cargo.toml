@@ -1,0 +1,13 @@
+[package]
+name = "kazashi-mcu-gen"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# Own workspace: host-only tool, kept out of the root build.
+[workspace]
+
+[dependencies]
+kazashi-core = { path = "../../kazashi-core" }
+postcard = { version = "1", features = ["use-std"] }
+sha2 = "0.11"

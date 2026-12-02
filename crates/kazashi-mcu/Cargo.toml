@@ -1,0 +1,23 @@
+[package]
+name = "kazashi-mcu"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# Own workspace: built for thumbv7m-none-eabi only, kept out of the root (host) build.
+[workspace]
+
+[dependencies]
+kazashi-core = { path = "../kazashi-core", default-features = false }
+cortex-m = { version = "0.7", features = ["critical-section-single-core"] }
+cortex-m-rt = "0.7"
+cortex-m-semihosting = "0.5"
+panic-semihosting = { version = "0.6", features = ["exit"] }
+embedded-alloc = "0.6"
+postcard = { version = "1", default-features = false, features = ["alloc"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+debug = true
