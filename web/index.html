@@ -42,7 +42,7 @@ pre{background:var(--card2);border:1px solid var(--line);border-radius:8px;paddi
 <header>
   <b>Kazashi</b>
   <nav aria-label="Pages">
-    <a href="#overview">Overview</a><a href="#qday">Q-Day simulation</a><a href="#logs">Logs</a><a href="#watchers">Watchers</a><a href="#console">Console</a>
+    <a href="#overview">Overview</a><a href="#qday">Q-Day simulation</a><a href="#logs">Logs</a><a href="#watchers">Watchers</a><a href="#console">Console</a><a href="#proof">Proof</a>
   </nav>
 </header>
 <main>
@@ -105,6 +105,13 @@ pre{background:var(--card2);border:1px solid var(--line);border-radius:8px;paddi
     <li>Version sequence not below the device minimum: <code>ROLLBACK</code></li>
     <li>After sunset, Level 1 needs 2 observers before the sunset: <code>CLASSICAL_AFTER_SUNSET</code></li>
   </ol>
+</section>
+
+<section id="proof" hidden>
+  <h1>Proof on QoreChain</h1>
+  <p class="mut">Every transaction the tools sent to QoreChain testnet (diana), oldest first. Cosmos-lane links open the chain's own record.</p>
+  <div class="card" id="switch"></div>
+  <div class="scroll"><table id="txs"><thead><tr><th>UTC</th><th>Action</th><th>Tx</th></tr></thead><tbody></tbody></table></div>
 </section>
 </main>
 <script>
@@ -172,6 +179,11 @@ fetch("data.json").then(r => r.json()).then(render).catch(() => { document.getEl
 fetch("qday.json").then(r => r.json()).then(q => {
   document.getElementById("qdaybox").innerHTML = `<p>Sunset entry at log index <b>${q.sunset_index}</b>.</p><div class="scroll"><table><thead><tr><th>File</th><th>Verdict after Q-Day</th></tr></thead><tbody>${q.checks.map(c => `<tr><td>${esc(c.file)}</td><td>${verdict(c.result)}</td></tr>`).join("")}</tbody></table></div>`;
 }).catch(() => { document.getElementById("qdaybox").textContent = "qday.json not found: run scripts/qday-sim.sh."; });
+fetch("proof.json").then(r => r.json()).then(p => {
+  const sw = p.switch["switch.json"];
+  document.getElementById("switch").innerHTML = sw ? `<p><b>KazashiSwitch</b> on the diana EVM: <code>${esc(sw.address)}</code></p><p class="mut">Proof of Break lock <code>${esc(sw.lock)}</code>, derived on chain from SHA-256, so nobody holds its key. Whoever signs for it has broken secp256k1, wins the pot and flips the sunset.</p>` : "";
+  document.querySelector("#txs tbody").innerHTML = p.txs.map(t => `<tr><td>${t.time.slice(11, 19)}</td><td>${esc(t.label)}</td><td class="mono">${t.hash.startsWith("0x") ? short(t.hash) : `<a href="${TX(t.hash)}">${short(t.hash)}</a>`}</td></tr>`).join("");
+}).catch(() => {});
 show();
 </script>
 </body>

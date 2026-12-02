@@ -28,4 +28,6 @@ for title, pred in groups.items():
         used.add(i)
         out.append(f"| {t[11:19]} | {label} | {evm(h) if label.startswith('EVM') and h.startswith('0x') else cos(h)} |")
 (root / "PROOF.md").write_text("\n".join(out) + "\n")
+sw = {f: json.loads((root / "chain" / f).read_text()) for f in ("switch.json", "switch-sunset.json") if (root / "chain" / f).exists()}
+(root / "web/proof.json").write_text(json.dumps({"txs": [{"time": t, "label": l, "hash": h} for t, l, h in rows], "switch": sw}, indent=1))
 print(f"PROOF.md: {len(used)} of {len(rows)} txs grouped")

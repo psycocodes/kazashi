@@ -1,0 +1,126 @@
+{
+ "txs": [
+  {
+   "time": "2026-12-02T18:51:00.950Z",
+   "label": "deposit 1000000uqor to L2 2776cfd452cc\u2026",
+   "hash": "E6D9E9BA8835064C9BC203CE657740766CF3F9B5397D1535C2FC32E74B5E18F5"
+  },
+  {
+   "time": "2026-12-02T18:51:09.593Z",
+   "label": "post signed L2 withdrawal 300000uqor -> qor1kt6ftg3tetd7srnnu0xpshwtgmvuc06z8jzw9q",
+   "hash": "CF0C66E003313DDAD5ECB1653666F59DD9487F7BD845A9DC2C6ED6EB8ADE2FBE"
+  },
+  {
+   "time": "2026-12-02T18:51:22.842Z",
+   "label": "submit batch 0 (inbox_end 2, 2 entries, 1 withdrawals)",
+   "hash": "782222E3E79EB0FFAFA8E96DBD3670E04F9D50FF5989D5D46B403504E05F31A9"
+  },
+  {
+   "time": "2026-12-02T19:02:40.357Z",
+   "label": "key handover acme-classical -> acme",
+   "hash": "7C44A2B7BB78A93836A61681330CF8AAD64EBC9B4D1924BC2657A65F91F94C3E"
+  },
+  {
+   "time": "2026-12-02T19:02:50.356Z",
+   "label": "release by acme",
+   "hash": "0496E6BB88AD6311FF26BCAAE30FD7DB173A4D7BF865D2BDB57204CEE018CE0B"
+  },
+  {
+   "time": "2026-12-02T19:03:00.157Z",
+   "label": "observed by obs-a",
+   "hash": "52055BE1A198F769043993BA6DA09CF5B35F99F6A386B98B8BD4A0509E862896"
+  },
+  {
+   "time": "2026-12-02T19:03:09.769Z",
+   "label": "observed by obs-b",
+   "hash": "99133E711B14B0C2A9332837194B6C556F3B452DC9C9D9E8AC8416E3270D1FAE"
+  },
+  {
+   "time": "2026-12-02T19:03:19.652Z",
+   "label": "embargo commit by acme",
+   "hash": "55BFD9B912612DFD60A182FD8D74BF1135AD8CFE0AF09BFE756DD0DB62723890"
+  },
+  {
+   "time": "2026-12-02T19:03:51.005Z",
+   "label": "submit batch 1 (inbox_end 7, 5 entries, 0 withdrawals)",
+   "hash": "903318C3283722A9F30850511DB9E52DE4331DD11B7224F155CAAE9A27C393A9"
+  },
+  {
+   "time": "2026-12-02T19:14:11.237Z",
+   "label": "EVM deploy KazashiSwitch at 0xed9D149F013495B9A28bbdcB6304A29e366414F6 (lock 0xE0f260E1485f5ee9E65FaF8A5Ea47f8eb4D651fe, 2-of-3 switch holders)",
+   "hash": "0x9fce1714627f30e0f74a0a9bf74841a97f486c406e9965076684f607f134c3e9"
+  },
+  {
+   "time": "2026-12-02T19:14:29.518Z",
+   "label": "EVM fund Q-Day pot 5 QOR",
+   "hash": "0x60c84151c480665d5324453952315b339c1632db8d4be0827a453d600aaca5db"
+  },
+  {
+   "time": "2026-12-02T19:14:32.446Z",
+   "label": "EVM bond witness w2 with 2 QOR",
+   "hash": "0x4a5e94835db43dbe85224355c08a75d92afe1bed153c730b8e451ebdb8ff5306"
+  },
+  {
+   "time": "2026-12-02T19:14:37.069Z",
+   "label": "EVM slash witness w2 for equivocation (2 ML-DSA-87 cosigs checked by pqcVerify)",
+   "hash": "0x866c7206ae86fbeb8987e5ff7e7fd299c3d8bdf0c87a3797d1843e57bdb6ebe0"
+  },
+  {
+   "time": "2026-12-02T19:15:00.637Z",
+   "label": "EVM deploy KazashiSwitch at 0x9222721F318724FCfB72862225DA8b14DA4f19E8 (lock 0xE0f260E1485f5ee9E65FaF8A5Ea47f8eb4D651fe, 2-of-3 switch holders)",
+   "hash": "0xd283c3800a1dfedeb96c89a41fd254948a54fa0a7dbb95d1493ac5ba8e659308"
+  },
+  {
+   "time": "2026-12-02T19:15:04.786Z",
+   "label": "EVM manual sunset: 2-of-3 switch holders, ML-DSA-87 via pqcVerify",
+   "hash": "0x5606e426c402a9e4241246f1e2323af52a490e064f76113237f5886330503c64"
+  },
+  {
+   "time": "2026-12-02T19:15:45.776Z",
+   "label": "sunset (manual) by switch",
+   "hash": "A24EBA35957637E7C502272E952314CBA25D93EA52B05ACC6312E947544E1454"
+  },
+  {
+   "time": "2026-12-02T19:16:03.075Z",
+   "label": "release by acme",
+   "hash": "6E42FD751E473E763FDA2485B173B178FABE64F2F9D3812933087B17C34AA1C0"
+  },
+  {
+   "time": "2026-12-02T19:16:09.221Z",
+   "label": "observed by obs-a",
+   "hash": "4C49BDEF43B75491D604CEED8D488DF127B59D21E78A1ADB1C98BDE92D108642"
+  },
+  {
+   "time": "2026-12-02T19:16:18.384Z",
+   "label": "observed by obs-b",
+   "hash": "EDC16E09561E5276E118C7E409C9EABDABB0EE8513AC4108C8DBFB426FE15240"
+  },
+  {
+   "time": "2026-12-02T19:09:00.000Z",
+   "label": "EVM setup: fund deployer qor1snx6mq3rp8yj3jd4jenthwphpc7v4mzqdvjt8w (0x84cdad82\u2026) with 60 QOR (hybrid-signed bank send)",
+   "hash": "93B588CACA41B372296FB33D67B7CFE4D7685911BDFDD0CF0D5D3E1FBCDD2DD7"
+  },
+  {
+   "time": "2026-12-02T19:09:30.000Z",
+   "label": "EVM setup: register deployer ML-DSA-87 key (hybrid mode)",
+   "hash": "B6D5B87B6612F9D1E868B02A0DC577AAC58DAF1091570F492D402425EC0321A3"
+  },
+  {
+   "time": "2026-12-02T19:10:00.000Z",
+   "label": "EVM setup: open EVM window with the ML-DSA-87 key (7200 blocks, 20 txs, 50 QOR)",
+   "hash": "958A355C3E84CCF285E484BE7663DB4E16ED4C286F450C2E94F8182D7DE556B9"
+  }
+ ],
+ "switch": {
+  "switch.json": {
+   "address": "0xed9D149F013495B9A28bbdcB6304A29e366414F6",
+   "lock": "0xE0f260E1485f5ee9E65FaF8A5Ea47f8eb4D651fe",
+   "ctr": 1
+  },
+  "switch-sunset.json": {
+   "address": "0x9222721F318724FCfB72862225DA8b14DA4f19E8",
+   "lock": "0xE0f260E1485f5ee9E65FaF8A5Ea47f8eb4D651fe",
+   "ctr": 1
+  }
+ }
+}
