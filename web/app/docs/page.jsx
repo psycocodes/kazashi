@@ -164,8 +164,10 @@ kazashi-mcu: peak heap 106244 B of 262144 B, peak stack 192724 B`}</Code>
 
             <h2 id="observers">For registries and observers: protect what ships today</h2>
             <p>
-              Most vendors won't adopt anything before Q-Day. Observers close that gap: they verify today's classical signature on a release, then
-              record its fingerprint, signed with their own ML-DSA-87 key. No change is needed from the vendor.
+              Most vendors won't adopt anything before Q-Day. Observers close that gap: they record a release's fingerprint and its classical
+              signature, signed with their own ML-DSA-87 key. No change is needed from the vendor. Today <code>kazashi observe</code> records the signature
+              you pass it; checking that signature against the registry's key first is the observer operator's job, and an automated observer that does
+              it for npm and Pixel feeds is on the roadmap.
             </p>
             <Code>{`kazashi observe --key observer-a --source npm npm:left-pad 1.3.0 left-pad-1.3.0.tgz --classical-sig <hex>`}</Code>
             <p>Devices choose which observers they trust and require two from different operators. A registry such as npm, PyPI or crates.io can run one observer itself; a security company or a foundation can run the second.</p>
