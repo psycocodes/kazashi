@@ -21,7 +21,7 @@ code,.mono{font-family:var(--mono);font-size:.86em}
 h1,h2,h3{font-family:var(--display);font-weight:600;letter-spacing:-.025em;margin:0}
 
 /* nav */
-.nav{position:sticky;top:0;z-index:30;background:rgba(251,251,253,.6);backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid var(--rule)}
+.nav{position:sticky;top:0;z-index:30;background:rgba(251,251,253,.6);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid var(--rule)}
 .nav .wrap{display:flex;align-items:center;justify-content:space-between;height:52px;gap:16px}
 .logo{display:flex;align-items:center;gap:8px;color:var(--ink);font:600 16px var(--display);letter-spacing:-.02em;white-space:nowrap}
 .logo:hover{text-decoration:none}
