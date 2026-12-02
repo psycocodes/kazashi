@@ -24,7 +24,7 @@ const FIELDS = {
   // A skewed 3D lattice, the structure under ML-DSA and ML-KEM, turning slowly.
   lattice(buf, w, h, t) {
     const N = 3, a = t * 0.12, b = 0.5 + Math.sin(t * 0.07) * 0.2, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
-    const s = Math.min(w * 0.5, h) / 9, P = [];
+    const s = Math.min(w, h) / 6.2, P = [];
     for (let i = -N; i <= N; i++) for (let j = -N; j <= N; j++) for (let k = -N; k <= N; k++) {
       const x = i + 0.35 * j, y = j + 0.2 * k, z = k + 0.15 * i;
       const x1 = x * ca - z * sa, z1 = x * sa + z * ca, y1 = y * cb - z1 * sb, z2 = y * sb + z1 * cb, p = 11 / (z2 + 13);
@@ -33,8 +33,8 @@ const FIELDS = {
     const id = (i, j, k) => ((i + N) * 7 + (j + N)) * 7 + (k + N);
     for (let i = -N; i <= N; i++) for (let j = -N; j <= N; j++) for (let k = -N; k <= N; k++) {
       const A = P[id(i, j, k)];
-      if (i < N) { const B = P[id(i + 1, j, k)]; line(buf, w, h, A[0], A[1], B[0], B[1], 1, 0.11 * (A[2] + B[2])); }
-      if (j < N) { const B = P[id(i, j + 1, k)]; line(buf, w, h, A[0], A[1], B[0], B[1], 1, 0.11 * (A[2] + B[2])); }
+      if (i < N) { const B = P[id(i + 1, j, k)]; line(buf, w, h, A[0], A[1], B[0], B[1], 1.3, 0.42 * (A[2] + B[2])); }
+      if (j < N) { const B = P[id(i, j + 1, k)]; line(buf, w, h, A[0], A[1], B[0], B[1], 1.3, 0.42 * (A[2] + B[2])); }
     }
     P.forEach(([x, y, d], n) => splat(buf, w, h, x, y, s * (0.1 + 0.12 * d) + 0.6, n === id(0, 0, 0) ? 2 : 0.85 * d));
   },
@@ -108,7 +108,9 @@ export default function Dither({ kind, px = 3, label, className = "" }) {
       const reveal = still ? 1 : Math.min(1, (now - seen) / 1200), d = img.data;
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
         const b = BAYER[(y & 3) * 4 + (x & 3)], th = (b + 0.5) / 16, p = (y * w + x) * 4;
-        const lit = buf[y * w + x] > th && b < reveal * 16;
+        // contrast curve: mid-tones snap toward solid or empty, so shapes read clearly at any size
+        const v = Math.min(1, Math.max(0, (buf[y * w + x] - 0.5) * 1.7 + 0.5));
+        const lit = v > th && b < reveal * 16;
         d[p] = rgb[0]; d[p + 1] = rgb[1]; d[p + 2] = rgb[2]; d[p + 3] = lit ? 255 : 0;
       }
       ctx.putImageData(img, 0, 0);

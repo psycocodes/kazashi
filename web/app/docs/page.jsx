@@ -1,4 +1,7 @@
-import { Bar, Footer, REPO } from "../chrome";
+import { Bar, Footer } from "../chrome";
+
+// chrome.jsx is a client module, so its exports reach this server page only as references; keep the URL here.
+const REPO = "https://github.com/psycocodes/kazashi";
 import Dither from "../dither";
 
 export const metadata = { title: "Docs" };

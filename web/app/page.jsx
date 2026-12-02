@@ -1,5 +1,6 @@
 import { Bar, Footer, Boot } from "./chrome";
 import Dither from "./dither";
+import Rotator from "./rotator";
 
 export const metadata = { title: "Kazashi: proof of what software was real before Q-Day" };
 
@@ -22,18 +23,24 @@ export default function Home() {
       <Bar />
       <main id="top">
         <section className="hero">
-          <div className="wrap">
-            <p className="eyebrow"><i aria-hidden="true"></i><span id="netlabel">Live on QoreChain testnet</span></p>
-            <h1>Kazashi remembers what software was real before Q-Day.</h1>
-            <p className="lede">
-              A post-quantum public log of software releases. Devices install only what is in it.
-            </p>
-            <div className="ctas">
-              <a className="btn" href="/explorer#check">Check a file</a>
-              <a className="btn ghost" href="/docs#start">Read the docs</a>
+          <div className="wrap herogrid">
+            <div>
+              <p className="eyebrow"><i aria-hidden="true"></i><span id="netlabel">Live on QoreChain testnet</span></p>
+              <h1>
+                Post-quantum signed
+                <Rotator words={["npm packages.", "Arch packages.", "firmware.", "Ubuntu packages.", "Homebrew bottles.", "OS updates."]} />
+              </h1>
+              <p className="lede">
+                <b>Kazashi remembers what software was real before Q-Day.</b> A public log of release fingerprints on QoreChain. Devices install only
+                what is in it.
+              </p>
+              <div className="ctas">
+                <a className="btn" href="/explorer#check">Check a file</a>
+                <a className="btn ghost" href="/docs#start">Read the docs</a>
+              </div>
             </div>
+            <div className="art"><Dither kind="lattice" px={5} label="A turning lattice, drawn in ordered dither" /></div>
           </div>
-          <div className="art"><Dither kind="lattice" px={3} label="A turning lattice, drawn in ordered dither" /></div>
         </section>
 
         <section className="block" id="problem">
@@ -59,7 +66,7 @@ export default function Home() {
             <div className="cols four" data-rise>
               {STEPS.map(([kind, title, text], i) => (
                 <div key={title}>
-                  <div className="tile"><Dither kind={kind} px={3} /></div>
+                  <div className="tile"><Dither kind={kind} px={4} /></div>
                   <span className="n">0{i + 1}</span>
                   <h3>{title}</h3>
                   <p>{text}</p>
@@ -109,13 +116,13 @@ export default function Home() {
               </div>
               <p className="note-sm">Bytes on chain per release, measured from real packs.</p>
             </div>
-            <div className="art" data-rise><Dither kind="tree" px={4} label="A Merkle tree with a pulse climbing to its root" /></div>
+            <div className="art" data-rise><Dither kind="tree" px={5} label="A Merkle tree with a pulse climbing to its root" /></div>
           </div>
         </section>
 
         <section className="block dark" id="qday">
           <div className="wrap feature">
-            <div className="art" data-rise><Dither kind="sunset" px={4} label="A dithered sun setting on a horizon" /></div>
+            <div className="art" data-rise><Dither kind="sunset" px={5} label="A dithered sun setting on a horizon" /></div>
             <div data-rise>
               <p className="kicker">The Q-Day switch</p>
               <div className="head" style={{ marginBottom: 0 }}>
@@ -180,7 +187,7 @@ export default function Home() {
 
         <section className="final">
           <div className="wrap" data-rise>
-            <div className="art"><Dither kind="chain" px={3} /></div>
+            <div className="art"><Dither kind="chain" px={4} /></div>
             <h2>Record it now. Prove it later.</h2>
             <div className="ctas">
               <a className="btn" href="/explorer">Open the explorer</a>
