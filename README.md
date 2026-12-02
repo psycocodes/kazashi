@@ -14,6 +14,7 @@ Built for the QoreChain "Build Before Q-Day" hackathon, Protocol Builders track.
 - **Live site:** https://kazashi.vercel.app (landing) and https://kazashi.vercel.app/explorer.html
 - **Source:** https://github.com/psycocodes/kazashi
 - **Every transaction hash:** [`PROOF.md`](PROOF.md).
+- **Whitepaper:** [`docs/WHITEPAPER.md`](docs/WHITEPAPER.md).
 
 ## Protocol Builders requirements
 

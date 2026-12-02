@@ -96,24 +96,25 @@ export default function Dither({ kind, px = 3, label, className = "" }) {
   useEffect(() => {
     const c = ref.current, ctx = c.getContext("2d"), field = FIELDS[kind];
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let w = 0, h = 0, img, buf, on = false, seen = 0, raf = 0, last = 0, rgb = [0, 0, 0];
+    let w = 0, h = 0, W = 0, H = 0, dpr = 1, buf, on = false, seen = 0, raf = 0, last = 0, color = "#000";
     const size = () => {
-      const r = c.getBoundingClientRect();
-      w = Math.max(8, Math.round(r.width / px)); h = Math.max(8, Math.round(r.height / px));
-      c.width = w; c.height = h; img = ctx.createImageData(w, h); buf = new Float32Array(w * h);
-      rgb = (getComputedStyle(c).color.match(/\d+/g) || [0, 0, 0]).slice(0, 3).map(Number);
+      const r = c.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1);
+      W = r.width; H = r.height; w = Math.max(8, Math.round(W / px)); h = Math.max(8, Math.round(H / px));
+      c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); buf = new Float32Array(w * h);
+      color = getComputedStyle(c).color;
     };
+    // Each inked cell is drawn as a round dot (halftone-style) instead of a square pixel.
     const draw = now => {
       buf.fill(0); field(buf, w, h, still ? 6 : now / 1000);
-      const reveal = still ? 1 : Math.min(1, (now - seen) / 1200), d = img.data;
+      const reveal = still ? 1 : Math.min(1, (now - seen) / 1200), cw = W / w, ch = H / h, r = Math.min(cw, ch) * 0.36;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); ctx.fillStyle = color; ctx.beginPath();
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-        const b = BAYER[(y & 3) * 4 + (x & 3)], th = (b + 0.5) / 16, p = (y * w + x) * 4;
+        const b = BAYER[(y & 3) * 4 + (x & 3)], th = (b + 0.5) / 16;
         // contrast curve: mid-tones snap toward solid or empty, so shapes read clearly at any size
         const v = Math.min(1, Math.max(0, (buf[y * w + x] - 0.5) * 1.7 + 0.5));
-        const lit = v > th && b < reveal * 16;
-        d[p] = rgb[0]; d[p + 1] = rgb[1]; d[p + 2] = rgb[2]; d[p + 3] = lit ? 255 : 0;
+        if (v > th && b < reveal * 16) { const cx = (x + 0.5) * cw, cy = (y + 0.5) * ch; ctx.moveTo(cx + r, cy); ctx.arc(cx, cy, r, 0, Math.PI * 2); }
       }
-      ctx.putImageData(img, 0, 0);
+      ctx.fill();
     };
     const loop = now => {
       raf = 0;
