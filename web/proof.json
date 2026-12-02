@@ -131,14 +131,14 @@
    "hash": "3CB91333867423946F642474C160DAE67EC7739CAEAA96E28434F5FD55506F96"
   },
   {
-   "time": "2026-12-02T20:22:26.000Z",
-   "label": "fraud drill 1: wrong batch 3 rejected; fraud proof filed by an independent testnet watchtower (qor1v5np...), our bond slashed",
-   "hash": "F755624D2E3F18D1C54A6DC4BE697B1AAF5D7B25F1C2FA8C29DA313001362946"
-  },
-  {
    "time": "2026-12-02T20:22:30.229Z",
    "label": "submit WRONG batch 3 (state root flipped) for the fraud drill",
    "hash": "51284906F60B5C05AFF20B8C4CCE09E3773099BD90939D947C0D325540AF8DCC"
+  },
+  {
+   "time": "2026-12-02T20:22:31.000Z",
+   "label": "fraud drill 1: wrong batch 3 rejected; fraud proof filed by an independent testnet watchtower (qor1v5np...), our bond slashed",
+   "hash": "F755624D2E3F18D1C54A6DC4BE697B1AAF5D7B25F1C2FA8C29DA313001362946"
   },
   {
    "time": "2026-12-02T20:23:30.000Z",
