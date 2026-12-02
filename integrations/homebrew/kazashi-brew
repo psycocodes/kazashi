@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Homebrew has no pre-install hook, so this wraps `brew install`: it fetches each bottle (the formulae and their
+# dependencies) into Homebrew's cache, checks every one against the Kazashi log, then hands over to `brew install`.
+# Default: report only. With --enforce, any refusal stops before anything is installed.
+# usage: kazashi-brew [--enforce] install <formula>...      (any other command goes straight to brew)
+#   alias brew=kazashi-brew   makes it the default
+set -uo pipefail
+K=${KAZASHI_BIN:-kazashi}
+export KAZASHI_HOME=${KAZASHI_HOME:-$HOME/.kazashi-device}
+enforce=0; [[ "${1:-}" == --enforce ]] && { enforce=1; shift; }
+[[ "${1:-}" == install ]] || exec brew "$@"
+shift
+formulae=(); for a in "$@"; do [[ $a == -* ]] || formulae+=("$a"); done
+refused=0
+for f in $(brew deps "${formulae[@]}" 2>/dev/null) "${formulae[@]}"; do
+  brew fetch --quiet "$f" >/dev/null 2>&1 || { echo "kazashi: $f: could not fetch a bottle; not checked"; continue; }
+  p=$(brew --cache "$f")
+  out=$("$K" check --dry "$p" 2>&1); rc=$?
+  echo "kazashi: $f: ${out/ $p/}"
+  [[ $rc -ne 0 ]] && refused=$((refused + 1))
+done
+if (( refused )); then
+  echo "kazashi: $refused bottle(s) refused$([[ $enforce == 1 ]] && echo '; not installing' || echo ' (report-only mode)')"
+  (( enforce )) && exit 1
+fi
+exec brew install "$@"

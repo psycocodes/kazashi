@@ -184,6 +184,18 @@ node integrations/npm/npm-check.mjs package-lock.json && npm ci     # exit 3 if 
               hook checks every package before a transaction; it reports by default and blocks with <code>--enforce</code>.</p>
             <Code>{`integrations/pacman/arch-observer.sh --key obs-a /var/cache/pacman/pkg/<name>-<ver>-<arch>.pkg.tar.zst
 integrations/pacman/install.sh     # installs the hook, report-only`}</Code>
+            <h3>Ubuntu and Debian</h3>
+            <p><code>integrations/apt/apt-observer.sh</code> follows the archive's own chain before posting: the InRelease signature against the distro's
+              archive keyring, then the Packages index hash, then the <code>.deb</code> hash. An apt hook (<code>DPkg::Pre-Install-Pkgs</code>) checks every
+              downloaded <code>.deb</code> before dpkg unpacks it; it reports by default and blocks with <code>--enforce</code>.</p>
+            <Code>{`integrations/apt/apt-observer.sh --key obs-a /var/cache/apt/archives/<name>_<ver>_<arch>.deb
+integrations/apt/install.sh        # installs /etc/apt/apt.conf.d/99kazashi, report-only`}</Code>
+            <h3>macOS (Homebrew)</h3>
+            <p><code>integrations/homebrew/brew-observer.mjs</code> downloads each bottle and checks it against the SHA-256 Homebrew publishes before posting.
+              Homebrew has no pre-install hook, so <code>kazashi-brew</code> wraps <code>brew install</code>: it fetches every bottle, including dependencies,
+              checks each one, then installs. macOS system apps and updates have no hook a third party can use; they are not covered.</p>
+            <Code>{`node integrations/homebrew/brew-observer.mjs --key obs-a jq
+integrations/homebrew/kazashi-brew --enforce install jq      # or: alias brew=integrations/homebrew/kazashi-brew`}</Code>
 
             <h2 id="watchers">For witnesses and watchers</h2>
             <ul>

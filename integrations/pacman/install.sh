@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Install the pacman hook system-wide (needs sudo). The device state lives in /var/lib/kazashi, seeded from
-# a log you have synced from QoreChain (`kazashi init`, default ~/.kazashi-watcher or $KAZASHI_HOME).
+# a log you have synced from QoreChain: run `KAZASHI_HOME=~/.kazashi-device kazashi init` first.
 set -euo pipefail
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
-SRC=${KAZASHI_HOME:-$HOME/.kazashi-watcher}
+SRC=${KAZASHI_HOME:-$HOME/.kazashi-device}
 [[ -f "$SRC/log.json" && -f "$SRC/policy.json" ]] || { echo "run: KAZASHI_HOME=$SRC kazashi init   first" >&2; exit 1; }
 sudo install -Dm755 "$REPO/target/release/kazashi" /usr/local/bin/kazashi
 sudo install -Dm755 "$REPO/integrations/pacman/kazashi-pacman-check" /usr/local/bin/kazashi-pacman-check

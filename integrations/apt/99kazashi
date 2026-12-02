@@ -1,0 +1,3 @@
+// Check every .deb against the Kazashi log before dpkg installs it.
+// Report-only. To block refused packages use: "/usr/local/bin/kazashi-apt-check --enforce";
+DPkg::Pre-Install-Pkgs { "/usr/local/bin/kazashi-apt-check"; };

@@ -50,6 +50,10 @@ Built for the QoreChain "Build Before Q-Day" hackathon, Protocol Builders track.
 |---|---|---|
 | npm | `integrations/npm/npm-observer.mjs --key obs-a [--follow] left-pad@1.3.0` downloads the tarball, checks its sha512 integrity, verifies the registry's ECDSA signature with npm's published keys, then posts. Unverifiable releases are skipped. | `node integrations/npm/npm-check.mjs package-lock.json && npm ci` checks every locked tarball (from npm's cache by integrity, or downloaded) with the device checker. |
 | Arch Linux | `integrations/pacman/arch-observer.sh --key obs-a <pkg file>` verifies the packager's signature against the Arch keyring (`gpgv`), then posts. | A pacman `PreTransaction` hook (`integrations/pacman/install.sh`) checks every downloaded package; report-only by default, `--enforce` aborts the transaction. |
+| Ubuntu / Debian | `integrations/apt/apt-observer.sh --key obs-a <file.deb>` follows the archive's chain: InRelease signature against the distro keyring (`gpgv`), Packages index hash, `.deb` hash. Then posts. | An apt `DPkg::Pre-Install-Pkgs` hook (`integrations/apt/install.sh`) checks every `.deb` before dpkg unpacks it; report-only by default, `--enforce` aborts. |
+| macOS (Homebrew) | `integrations/homebrew/brew-observer.mjs --key obs-a <formula>` checks each bottle against Homebrew's published SHA-256, then posts one entry per bottle tag. | `kazashi-brew [--enforce] install <formula>` wraps `brew install` (Homebrew has no pre-install hook): it fetches every bottle, dependencies included, and checks each one first. |
+
+The apt and Homebrew integrations are built but have not posted to the live log yet; the npm and Arch ones have.
 
 Live results:
 - `kazashi-hello@1.0.0`, a package whose author signs releases with ML-DSA-87 (`kazashi release`), is accepted as **L2** once settled.
@@ -62,7 +66,7 @@ Live results:
 
 **Roadmap (not built, so not claimed):**
 - In-browser WASM checker.
-- Pixel / Android observers and an Android update check.
+- Pixel / Android observers and an Android update check; macOS system apps and updates (no third-party install hook).
 - Following the full npm change feed (the observer polls a watch list) and AUR packages (built from source, so they need rebuild attestors).
 - LMS signatures.
 - Attestors that rebuild packages from source.

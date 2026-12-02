@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# apt hook (DPkg::Pre-Install-Pkgs): check every .deb that dpkg is about to install against the Kazashi log.
+# apt passes the .deb file paths on stdin, after downloading and verifying them and before dpkg unpacks anything.
+# Default: report only. With --enforce, any refusal makes apt abort before installing.
+set -uo pipefail
+export KAZASHI_HOME=${KAZASHI_HOME:-/var/lib/kazashi}
+K=${KAZASHI_BIN:-/usr/local/bin/kazashi}
+enforce=0; [[ "${1:-}" == --enforce ]] && enforce=1
+refused=0
+while read -r f; do
+  [[ $f == *.deb && -f $f ]] || continue
+  out=$("$K" check --dry "$f" 2>&1); rc=$?
+  echo "kazashi: $(basename "$f"): ${out/ $f/}"
+  [[ $rc -ne 0 ]] && refused=$((refused + 1))
+done
+if (( refused )); then
+  echo "kazashi: $refused package(s) refused$([[ $enforce == 1 ]] && echo '; aborting' || echo ' (report-only mode)')"
+  (( enforce )) && exit 1
+fi
+exit 0
