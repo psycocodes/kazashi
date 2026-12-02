@@ -1,0 +1,6 @@
+/* ARM MPS2 AN385 (Cortex-M3) as emulated by QEMU: 4 MB code SRAM at 0, 4 MB data SRAM at 0x20000000. */
+MEMORY
+{
+  FLASH : ORIGIN = 0x00000000, LENGTH = 4M
+  RAM   : ORIGIN = 0x20000000, LENGTH = 4M
+}

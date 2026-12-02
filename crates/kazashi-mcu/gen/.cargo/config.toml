@@ -1,0 +1,3 @@
+# The parent .cargo/config.toml targets the MCU; this generator runs on the host.
+[build]
+target = "host-tuple"

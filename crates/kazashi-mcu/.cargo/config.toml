@@ -1,0 +1,8 @@
+[build]
+target = "thumbv7m-none-eabi"
+
+[target.thumbv7m-none-eabi]
+# mps2-an385: Cortex-M3 with 4 MB SRAM. The lm3s6965 (64 KB) is too small: an expanded
+# ML-DSA-87 verifying key alone is ~64 KB. See README.md.
+runner = "qemu-system-arm -cpu cortex-m3 -machine mps2-an385 -icount shift=0 -nographic -semihosting-config enable=on,target=native -kernel"
+rustflags = ["-C", "link-arg=-Tlink.x"]
