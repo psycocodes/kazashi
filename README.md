@@ -109,7 +109,12 @@ One device checked these files in order on the live log (`scripts/device-checks.
 - `chain/rollup.mjs`: drives the rollup (deposit, L2 withdrawal, batches, fraud drill, watchtower). Uses the official `@qorechain/rdk` 0.9.0 qledger helpers.
 - `scripts/qtx.sh`: hybrid-signs any `qorechaind` transaction (`--generate-only`, then `tx pqc cosign`) and waits for inclusion.
 - `contracts/KazashiSwitch.sol` and `chain/switch.mjs`: the Q-Day switch, the pot and the witness bond on the QoreChain EVM, compiled with solc 0.8.28 and deployed with ethers.
-- `web/`: static site. `index.html` is the landing page; `explorer.html` has the file check, the log, device verdicts, the Q-Day simulation, witnesses and every transaction. Both pages share `style.css` and `app.js` and read `data.json`, `qday.json` and `proof.json`.
+- `web/`: the Next.js site (App Router), deployed to https://kazashi.vercel.app.
+  - `/`: the landing page.
+  - `/docs`: quickstart, CLI reference, integration guides, Sigpack compression, the Q-Day switch and the design decisions.
+  - `/explorer`: the file check, the live log, device decisions and every transaction.
+  - Data and the `kazashi init` feed live in `web/public/` (`data.json`, `qday.json`, `proof.json`, `log.json`, `policy.json`).
+- `crates/kazashi-mcu`: the same checker as bare-metal Cortex-M firmware; `scripts/qemu.sh` runs it in QEMU.
 
 ## On a chip
 
@@ -146,7 +151,7 @@ cargo test                                  # 15 tests, incl. one attack per che
 scripts/demo.sh --offline                   # whole flow locally, no chain
 scripts/demo.sh                             # live on diana (needs funded key: KAZASHI_FROM / KAZASHI_PQC)
 scripts/qday-sim.sh                         # post-sunset simulation -> web/public/qday.json
-python3 -m http.server -d web 8080          # open http://localhost:8080
+(cd web && npm ci && npm run dev)            # open http://localhost:3000
 ```
 
 Rollup flow (live):
