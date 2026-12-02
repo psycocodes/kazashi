@@ -5,228 +5,251 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kazashi</title>
 <meta name="description" content="A post-quantum public record of software releases on QoreChain. Devices install only what everyone can see in the log.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 20 20%22%3E%3Crect x=%221%22 y=%221%22 width=%2218%22 height=%2218%22 rx=%224%22 fill=%22none%22 stroke=%22%230D1B2A%22 stroke-width=%221.5%22/%3E%3Cpath d=%22M6 6h3v3H6zM11 11h3v3h-3zM11 6h3v3h-3z%22 fill=%22%230D1B2A%22/%3E%3C/svg%3E">
+<meta name="theme-color" content="#050608">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect width=%2224%22 height=%2224%22 rx=%226%22 fill=%22%23050608%22/%3E%3Cg fill=%22%23E8ECEF%22%3E%3Ccircle cx=%226%22 cy=%226%22 r=%221.6%22/%3E%3Ccircle cx=%2212%22 cy=%226%22 r=%221.6%22/%3E%3Ccircle cx=%226%22 cy=%2212%22 r=%221.6%22/%3E%3Ccircle cx=%2218%22 cy=%2212%22 r=%221.6%22/%3E%3Ccircle cx=%226%22 cy=%2218%22 r=%221.6%22/%3E%3Ccircle cx=%2212%22 cy=%2218%22 r=%221.6%22/%3E%3C/g%3E%3Cpath d=%22M12 12L18 6M12 12L18 18%22 stroke=%22%23B9D4FF%22 stroke-width=%222.2%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%222.2%22 fill=%22%23B9D4FF%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
 <style>
 :root{
-  --ground:#E8EBED; --surface:#F6F7F8; --ink:#0D1B2A; --muted:#5A6875; --rule:#C9D0D6;
-  --seal:#2E3C9E; --ok:#1E6B58; --bad:#B0261E; --wait:#8A6A1C;
+  --ground:#050608; --raise:#0B0E12; --ink:#E8ECEF; --muted:#8B96A3; --faint:#3A424C; --rule:#171C22;
+  --ice:#B9D4FF; --ok:#6FD3A8; --bad:#FF7468; --wait:#E3B862;
   --sans:"Geist",ui-sans-serif,system-ui,sans-serif; --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
-  color-scheme:light;
-}
-@media (prefers-color-scheme: dark){
-  :root{--ground:#0B1520; --surface:#111D2A; --ink:#E6ECF1; --muted:#8C9AA8; --rule:#22313F; --seal:#8F9BFF; --ok:#5CC2A2; --bad:#FF7A6E; --wait:#D9B35A; color-scheme:dark}
+  color-scheme:dark;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
-body{margin:0;background:var(--ground);color:var(--ink);font:400 16px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
-a{color:var(--seal);text-underline-offset:3px;text-decoration-thickness:1px}
-a:focus-visible,.drop:focus-visible{outline:2px solid var(--seal);outline-offset:3px;border-radius:4px}
-.mono{font-family:var(--mono);font-size:13px;letter-spacing:-.01em}
+body{margin:0;background:var(--ground);color:var(--ink);font:400 16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+::selection{background:var(--ice);color:var(--ground)}
+a{color:var(--ink);text-decoration-color:var(--faint);text-underline-offset:4px}
+a:hover{text-decoration-color:var(--ice)}
+a:focus-visible,.drop:focus-visible,.btn:focus-visible{outline:1px solid var(--ice);outline-offset:4px;border-radius:6px}
+.mono{font-family:var(--mono);font-size:13px}
 .muted{color:var(--muted)}
-.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
-@media (max-width:600px){.wrap{padding:0 16px}}
+.ph{font-size:1.05em;vertical-align:-2px}
+.wrap{max-width:1200px;margin:0 auto;padding-left:32px;padding-right:32px}
+@media (max-width:640px){.wrap{padding-left:16px;padding-right:16px}}
 
 /* bar */
-.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--ground) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
-.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:56px}
-.mark{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:-.01em;color:var(--ink);text-decoration:none}
-.mark svg{width:20px;height:20px}
-.bar nav{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none}
-.bar nav::-webkit-scrollbar{display:none}
-@media (max-width:600px){.bar nav{gap:16px}}
-.bar nav a{color:var(--muted);text-decoration:none;font-size:14px;white-space:nowrap}
+.bar{position:fixed;inset:0 0 auto 0;z-index:10;border-bottom:1px solid transparent;transition:background .3s,border-color .3s}
+.bar.solid{background:color-mix(in srgb,var(--ground) 82%,transparent);backdrop-filter:blur(12px);border-color:var(--rule)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:20px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:500;letter-spacing:-.01em;font-size:17px}
+.logo svg{width:24px;height:24px}
+.bar nav{display:flex;gap:28px;font-size:14px}
+.bar nav a{color:var(--muted);text-decoration:none;white-space:nowrap}
 .bar nav a:hover{color:var(--ink)}
-.net{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px;white-space:nowrap}
-.net i{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 20%,transparent)}
-@media (max-width:820px){.net{display:none}}
+@media (max-width:720px){.bar nav{display:none}}
 
 /* hero */
-.hero{padding-top:72px;padding-bottom:56px}
-h1{font-weight:500;font-size:clamp(36px,6vw,68px);line-height:1.02;letter-spacing:-.035em;margin:0;max-width:14ch}
-.lede{max-width:60ch;color:var(--muted);font-size:18px;margin:22px 0 0}
-.stage{display:grid;grid-template-columns:1.1fr 1fr;gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:14px;overflow:hidden;margin-top:48px}
-@media (max-width:860px){.stage{grid-template-columns:1fr}}
-.pane{background:var(--surface);padding:28px;min-width:0}
-@media (max-width:600px){.pane{padding:20px}}
-.pane h2{font-size:15px;font-weight:500;margin:0 0 4px}
-.pane p.sub{margin:0 0 20px;color:var(--muted);font-size:14px}
+.hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;overflow:hidden;border-bottom:1px solid var(--rule)}
+#lattice{position:absolute;inset:0;margin:0;font:400 12px/1 var(--mono);color:var(--faint);white-space:pre;user-select:none;overflow:hidden;
+  mask-image:radial-gradient(ellipse 55% 70% at 76% 46%,#000 35%,transparent 80%);-webkit-mask-image:radial-gradient(ellipse 55% 70% at 76% 46%,#000 35%,transparent 80%)}
+#lattice b{font-weight:400;color:var(--muted)} #lattice i{font-style:normal;color:var(--ice)}
+.hero .wrap{position:relative;width:100%;padding-top:140px;padding-bottom:64px}
+.meta{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:28px}
+.meta .live{width:6px;height:6px;border-radius:50%;background:var(--ok)}
+h1{font-weight:400;font-size:clamp(44px,7.6vw,116px);line-height:.95;letter-spacing:-.05em;margin:0;max-width:11ch;text-wrap:balance}
+.lede{max-width:52ch;color:var(--muted);font-size:18px;margin:32px 0 0}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:40px}
+.btn{display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 20px;border-radius:999px;font-size:15px;text-decoration:none;border:1px solid var(--faint);color:var(--ink)}
+.btn.primary{background:var(--ink);color:var(--ground);border-color:var(--ink)}
+.btn:hover{border-color:var(--ice)}
+.btn.primary:hover{background:var(--ice);border-color:var(--ice)}
 
-/* signed note */
-.note{font-family:var(--mono);font-size:14px;line-height:1.75;margin:0;white-space:pre-wrap;word-break:break-all}
-.note .sig{color:var(--muted)}
-.note .sig b{font-weight:500;color:var(--ok)}
-.note .sig s{text-decoration:none;opacity:.55}
-.facts{display:flex;flex-wrap:wrap;gap:28px;margin-top:26px;padding-top:20px;border-top:1px solid var(--rule)}
-.facts div{font-size:13px;color:var(--muted)}
-.facts strong{display:block;font-size:22px;font-weight:500;color:var(--ink);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+/* sections */
+section.block{padding:120px 0;border-bottom:1px solid var(--rule)}
+@media (max-width:640px){section.block{padding:80px 0}}
+.head{display:grid;grid-template-columns:1fr 1.4fr;gap:48px;align-items:end;margin-bottom:56px}
+@media (max-width:900px){.head{grid-template-columns:1fr;gap:16px}}
+.head h2{font-size:clamp(30px,4vw,48px);font-weight:400;letter-spacing:-.035em;line-height:1.05;margin:0}
+.head p{color:var(--muted);margin:0;max-width:58ch}
 
-/* drop + glyph */
-.drop{display:flex;gap:22px;align-items:center;border:1px dashed var(--rule);border-radius:10px;padding:22px;cursor:pointer;transition:border-color .2s,background .2s}
-.drop:hover,.drop.over{border-color:var(--seal);background:color-mix(in srgb,var(--seal) 5%,transparent)}
+/* check */
+.stage{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--rule);border-radius:16px;overflow:hidden}
+@media (max-width:900px){.stage{grid-template-columns:1fr}}
+.pane{padding:32px;min-width:0;background:var(--raise)}
+.pane + .pane{border-left:1px solid var(--rule)}
+@media (max-width:900px){.pane + .pane{border-left:0;border-top:1px solid var(--rule)}}
+@media (max-width:640px){.pane{padding:20px}}
+.pane h3{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;margin:0 0 20px;color:var(--muted)}
+.note{font-family:var(--mono);font-size:14px;line-height:1.8;margin:0;white-space:pre-wrap;word-break:break-all}
+.note .sig{color:var(--muted)} .note .sig b{font-weight:400;color:var(--ok)} .note .sig s{text-decoration:none;color:var(--muted);opacity:.7}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:28px;padding-top:24px;border-top:1px solid var(--rule)}
+@media (max-width:640px){.facts{grid-template-columns:repeat(2,1fr)}}
+.facts div{font-size:12px;color:var(--muted)}
+.facts strong{display:block;font-size:28px;font-weight:400;color:var(--ink);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.drop{display:flex;gap:20px;align-items:center;border:1px dashed var(--faint);border-radius:12px;padding:22px;cursor:pointer;transition:border-color .2s}
+.drop:hover,.drop.over{border-color:var(--ice)}
 .drop p{margin:0;font-size:14px;color:var(--muted)}
-.drop p b{display:block;font-weight:500;color:var(--ink);font-size:16px;margin-bottom:2px}
+.drop p b{display:block;font-weight:500;color:var(--ink);font-size:16px}
 .glyph{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;width:72px;height:72px;flex:none}
 .glyph span{background:var(--ink);border-radius:1px}
 .glyph.empty span{background:var(--rule)}
 .glyph.lg{width:96px;height:96px}
-.glyph.sm{width:28px;height:28px;gap:1px}
+.glyph.sm{width:26px;height:26px;gap:1px}
 .glyph.ok span{background:var(--ok)}
-.glyph.reveal span{animation:lit .28s both}
-@keyframes lit{from{opacity:0;transform:scale(.4)}}
+.glyph.reveal span{animation:lit .3s both}
+@keyframes lit{from{opacity:0;transform:scale(.3)}}
 @media (prefers-reduced-motion: reduce){.glyph.reveal span{animation:none}}
-.verdict{margin-top:22px}
-.pair{display:flex;gap:18px;align-items:center;margin-bottom:16px}
+.verdict{margin-top:24px}
+.pair{display:flex;gap:18px;align-items:center;margin-bottom:18px}
 .pair figure{margin:0;text-align:center;font-size:12px;color:var(--muted);max-width:120px;word-break:break-all}
-.pair figcaption{margin-top:6px}
-.eq{font-family:var(--mono);font-size:20px;color:var(--muted)}
-.state{font-size:20px;font-weight:500;letter-spacing:-.015em;margin:0 0 4px}
+.pair figcaption{margin-top:8px}
+.eq{font-family:var(--mono);color:var(--muted)}
+.state{display:flex;align-items:center;gap:8px;font-size:22px;letter-spacing:-.02em;margin:0 0 6px}
 .state.ok{color:var(--ok)} .state.bad{color:var(--bad)} .state.wait{color:var(--wait)}
 .verdict p{margin:4px 0;font-size:14px}
-.verdict .mono{word-break:break-all}
-
-/* sections */
-section.block{padding:72px 0;border-top:1px solid var(--rule)}
-.head{display:grid;grid-template-columns:280px 1fr;gap:40px;align-items:start}
-@media (max-width:860px){.head{grid-template-columns:1fr;gap:12px}}
-.head h2{font-size:26px;font-weight:500;letter-spacing:-.025em;margin:0;line-height:1.15}
-.head .intro{color:var(--muted);max-width:62ch;margin:0}
-.body{margin-top:36px}
-@media (min-width:861px){.body{margin-left:320px}}
-h3{font-size:15px;font-weight:500;margin:0 0 12px}
+.verdict .mono{word-break:break-all;color:var(--muted)}
 
 /* ledger */
 .ledger{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
-.ledger li{display:grid;grid-template-columns:44px 28px 1fr auto;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--rule)}
-.ledger .idx{font-family:var(--mono);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
-.ledger .what b{font-weight:500}
-.ledger .what span:last-child{display:block;font-size:13px;color:var(--muted)}
-.ledger .tx{font-size:13px;text-align:right;white-space:nowrap}
-.kind{font-size:12px;border:1px solid var(--rule);border-radius:999px;padding:1px 8px;margin-left:8px;color:var(--muted)}
-.kind.l1{color:var(--seal);border-color:color-mix(in srgb,var(--seal) 40%,var(--rule))}
-.kind.sun{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,var(--rule))}
-@media (max-width:600px){.ledger li{grid-template-columns:36px 28px 1fr}.ledger .tx{grid-column:3;text-align:left}}
+.ledger li{display:grid;grid-template-columns:52px 26px 1fr auto;gap:20px;align-items:center;padding:18px 0;border-bottom:1px solid var(--rule)}
+.ledger .idx{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.ledger .what b{font-weight:400;font-size:17px;letter-spacing:-.01em}
+.ledger .what small{display:block;font-size:13px;color:var(--muted)}
+.ledger .tx{font-size:12px;color:var(--muted);text-decoration:none;white-space:nowrap}
+.ledger .tx:hover{color:var(--ice)}
+.kind{font-family:var(--mono);font-size:11px;color:var(--muted);margin-left:10px}
+.kind.l1{color:var(--ice)} .kind.sun{color:var(--bad)}
+@media (max-width:640px){.ledger li{grid-template-columns:34px 26px 1fr}.ledger .tx{grid-column:3}}
 
 /* tables */
 table{width:100%;border-collapse:collapse;font-size:14px}
-th{font-weight:400;color:var(--muted);text-align:left;padding:0 12px 10px 0;font-size:13px}
-td{padding:14px 12px 14px 0;border-top:1px solid var(--rule);vertical-align:top}
-td.v{font-weight:500;white-space:nowrap}
+th{font-weight:400;color:var(--muted);text-align:left;padding:0 16px 12px 0;font-size:12px;font-family:var(--mono)}
+td{padding:16px 16px 16px 0;border-top:1px solid var(--rule);vertical-align:top}
+td.v{white-space:nowrap}
 td.v.ok{color:var(--ok)} td.v.bad{color:var(--bad)} td.v.wait{color:var(--wait)}
 .scroll{overflow-x:auto}
 
 /* q-day */
-.worlds{display:grid;grid-template-columns:1fr 1fr;gap:40px}
-@media (max-width:860px){.worlds{grid-template-columns:1fr}}
-.rules{margin:0;padding:0 0 0 1.6em;color:var(--muted);font-size:14px}
-.rules li{padding:7px 0;border-bottom:1px solid var(--rule)}
-.rules li::marker{font-family:var(--mono);font-size:12px}
-.rules code{display:block;font-family:var(--mono);font-size:12px;color:var(--ink);margin-top:2px}
-.small{font-size:13px;margin-top:12px}
+.split{display:grid;grid-template-columns:1.2fr 1fr;gap:64px}
+@media (max-width:900px){.split{grid-template-columns:1fr;gap:48px}}
+.split h3{font-size:14px;font-weight:500;color:var(--muted);margin:0 0 16px;display:flex;gap:8px;align-items:center}
+.rules{margin:0;padding:0;list-style:none;counter-reset:r}
+.rules li{counter-increment:r;display:grid;grid-template-columns:28px 1fr;gap:4px 12px;padding:11px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.rules li::before{content:counter(r);font-family:var(--mono);font-size:12px;color:var(--muted);padding-top:2px}
+.rules code{grid-column:2;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.note-sm{font-size:13px;color:var(--muted);margin-top:14px}
 
 /* proof */
-.receipt{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0 0 32px;padding:0;list-style:none;font-size:14px}
-.receipt li::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:8px;vertical-align:1px}
-.receipt li.no::before{background:var(--bad)}
-.addr{display:grid;grid-template-columns:180px 1fr;gap:8px 20px;font-size:14px;margin:0 0 32px}
+.checks6{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:12px;overflow:hidden;margin-bottom:40px}
+@media (max-width:640px){.checks6{grid-template-columns:1fr}}
+.checks6 div{background:var(--raise);padding:18px 20px;font-size:14px;display:flex;gap:10px;align-items:center}
+.checks6 .ph{color:var(--ok);font-size:18px}
+.checks6 .no .ph{color:var(--bad)}
+.addr{display:grid;grid-template-columns:200px 1fr;gap:10px 24px;font-size:14px;margin:0 0 48px}
 .addr dt{color:var(--muted)} .addr dd{margin:0;font-family:var(--mono);font-size:13px;word-break:break-all}
-@media (max-width:600px){.addr{grid-template-columns:1fr;gap:2px}.addr dd{margin-bottom:10px}}
-footer{padding:40px 0 64px;border-top:1px solid var(--rule);color:var(--muted);font-size:13px}
+@media (max-width:640px){.addr{grid-template-columns:1fr;gap:2px}.addr dd{margin-bottom:12px}}
+
+footer{padding:56px 0 72px;color:var(--muted);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
 </style>
 </head>
 <body>
-<header class="bar">
+<header class="bar" id="bar">
   <div class="wrap">
-    <a class="mark" href="#top" aria-label="Kazashi, back to top">
-      <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 6h3v3H6zM11 11h3v3h-3zM11 6h3v3h-3z" fill="currentColor"/></svg>
-      Kazashi
+    <a class="logo" href="#top" aria-label="Kazashi, back to top">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <g fill="currentColor"><circle cx="6" cy="6" r="1.6"/><circle cx="12" cy="6" r="1.6"/><circle cx="6" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/><circle cx="6" cy="18" r="1.6"/><circle cx="12" cy="18" r="1.6"/></g>
+        <path d="M12 12L18 6M12 12L18 18" stroke="var(--ice)" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="2.2" fill="var(--ice)"/>
+      </svg>
+      kazashi
     </a>
-    <nav aria-label="Sections">
-      <a href="#log">Log</a><a href="#devices">Devices</a><a href="#qday">Q-Day</a><a href="#witnesses">Witnesses</a><a href="#proof">On chain</a>
-    </nav>
-    <span class="net"><i aria-hidden="true"></i><span id="netlabel">QoreChain testnet</span></span>
+    <nav aria-label="Sections"><a href="#check">Check</a><a href="#log">Log</a><a href="#qday">Q-Day</a><a href="#proof">On chain</a></nav>
   </div>
 </header>
 
 <main id="top">
-  <div class="wrap hero">
-    <h1>Kazashi remembers what software was real before Q-Day.</h1>
-    <p class="lede">Every release is fingerprinted, signed with ML-DSA-87 and posted to a QoreChain rollup. Devices install only what everyone can see in this log. When quantum computers can forge today's signatures, the forgeries still can't get into a record that was written before.</p>
-
-    <div class="stage">
-      <div class="pane">
-        <h2>The log, as signed right now</h2>
-        <p class="sub">A checkpoint names the whole log in one hash. Witnesses sign it with ML-DSA-87, and a device needs two of three.</p>
-        <pre class="note" id="note">Loading the checkpoint…</pre>
-        <div class="facts">
-          <div><strong id="f-entries">–</strong>entries</div>
-          <div><strong id="f-packs">–</strong>signed packs</div>
-          <div><strong id="f-wit">–</strong>witnesses signed</div>
-          <div><strong id="f-alarms">–</strong>watcher alarms</div>
-        </div>
-      </div>
-      <div class="pane">
-        <h2>Check a file</h2>
-        <p class="sub">The file is fingerprinted in your browser. It is never uploaded.</p>
-        <label class="drop" id="drop" tabindex="0">
-          <input type="file" id="file" hidden>
-          <div class="glyph empty" id="dropglyph" aria-hidden="true"></div>
-          <p><b>Drop a file or choose one</b>Firmware image, update, package: anything.</p>
-        </label>
-        <div class="verdict" id="verdict" aria-live="polite" hidden></div>
+  <section class="hero">
+    <pre id="lattice" aria-hidden="true"></pre>
+    <div class="wrap">
+      <div class="meta"><span class="live" aria-hidden="true"></span><span id="netlabel">Live on QoreChain testnet</span></div>
+      <h1>Remember what software was real before Q-Day.</h1>
+      <p class="lede">Kazashi signs every release with ML-DSA-87 and records it on a QoreChain rollup. Devices install only what everyone can see in the log, so a forged signature after Q-Day has nowhere to hide.</p>
+      <div class="ctas">
+        <a class="btn primary" href="#check"><i class="ph ph-fingerprint" aria-hidden="true"></i>Check a file</a>
+        <a class="btn" href="#proof"><i class="ph ph-link-simple" aria-hidden="true"></i>See it on chain</a>
       </div>
     </div>
-  </div>
+  </section>
+
+  <section class="block" id="check">
+    <div class="wrap">
+      <div class="head">
+        <h2>One hash names the whole log.</h2>
+        <p>Witnesses sign each checkpoint with ML-DSA-87, and a device needs two of three. Drop a file to see whether the log knows it. The file is fingerprinted in your browser and never uploaded.</p>
+      </div>
+      <div class="stage">
+        <div class="pane">
+          <h3><i class="ph ph-seal-check" aria-hidden="true"></i>Latest checkpoint</h3>
+          <pre class="note" id="note">Loading…</pre>
+          <div class="facts">
+            <div><strong id="f-entries">–</strong>entries</div>
+            <div><strong id="f-packs">–</strong>signed packs</div>
+            <div><strong id="f-wit">–</strong>witnesses</div>
+            <div><strong id="f-alarms">–</strong>alarms</div>
+          </div>
+        </div>
+        <div class="pane">
+          <h3><i class="ph ph-fingerprint" aria-hidden="true"></i>Check a file</h3>
+          <label class="drop" id="drop" tabindex="0">
+            <input type="file" id="file" hidden>
+            <div class="glyph empty" id="dropglyph" aria-hidden="true"></div>
+            <p><b>Drop a file or choose one</b>Firmware, an update, a package.</p>
+          </label>
+          <div class="verdict" id="verdict" aria-live="polite" hidden></div>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <section class="block" id="log">
     <div class="wrap">
       <div class="head">
-        <h2>The log</h2>
-        <p class="intro">Entries in the order QoreChain recorded them. Each glyph is drawn from the entry's SHA-256, so two files look alike only if they are the same bytes. Transaction links open the chain's own record.</p>
+        <h2>Written once, in chain order.</h2>
+        <p>Each glyph is drawn from an entry's SHA-256, so two files look alike only when they are the same bytes. Every row links to the QoreChain transaction that carried it.</p>
       </div>
-      <div class="body"><ol class="ledger" id="ledger"></ol></div>
+      <ol class="ledger" id="ledger"></ol>
     </div>
   </section>
 
   <section class="block" id="devices">
     <div class="wrap">
       <div class="head">
-        <h2>What a device decided</h2>
-        <p class="intro">One device checked these files in this order, against the live log. It remembers what it installed, so an older version that is still validly signed is refused.</p>
+        <h2>What a device decided.</h2>
+        <p>One device checked these files in order against the live log. It remembers what it installed, so an older version that is still validly signed is turned away.</p>
       </div>
-      <div class="body">
-        <div class="scroll"><table><thead><tr><th>File</th><th>Decision</th><th>Why</th></tr></thead><tbody id="checks"></tbody></table></div>
-      </div>
+      <div class="scroll"><table><thead><tr><th>file</th><th>decision</th><th>reason</th></tr></thead><tbody id="checks"></tbody></table></div>
     </div>
   </section>
 
   <section class="block" id="qday">
     <div class="wrap">
       <div class="head">
-        <h2>After Q-Day</h2>
-        <p class="intro">The switch flips when someone signs for a key nobody holds, or when two of three switch holders sign with ML-DSA-87. From then on a classical signature proves nothing on its own: only what was on record before counts.</p>
+        <h2>After Q-Day, the past is the proof.</h2>
+        <p>The switch flips when someone signs for a key nobody holds, or when two of three switch holders sign with ML-DSA-87. From then on a classical signature counts only if independent observers recorded it before.</p>
       </div>
-      <div class="body worlds">
+      <div class="split">
         <div>
-          <h3>A device after the sunset</h3>
+          <h3><i class="ph ph-clock-countdown" aria-hidden="true"></i>A device after the switch</h3>
           <div class="scroll"><table><tbody id="qchecks"><tr><td class="muted">Run scripts/qday-sim.sh to generate this.</td></tr></tbody></table></div>
-          <p class="muted small">Same checker on a simulated local log, two hours after the switch. Not a chain transaction.</p>
+          <p class="note-sm">Same checker on a simulated local log, two hours after the switch.</p>
         </div>
         <div>
-          <h3>The nine checks, in order</h3>
+          <h3><i class="ph ph-list-checks" aria-hidden="true"></i>The nine checks, in order</h3>
           <ol class="rules">
             <li>The file's fingerprint matches the entry.<code>DIGEST_MISMATCH</code></li>
-            <li>The pack is signed with ML-DSA-87 by a trusted key.<code>BAD_SIGNATURE</code></li>
+            <li>Signed with ML-DSA-87 by a trusted key.<code>BAD_SIGNATURE</code></li>
             <li>The entry is inside the checkpoint.<code>NOT_IN_LOG</code></li>
-            <li>Two of three witnesses signed the checkpoint.<code>NOT_COSIGNED</code></li>
-            <li>The checkpoint extends the one the device saw last.<code>STALE_OR_FORKED</code></li>
-            <li>An hour has passed, so watchers could object.<code>NOT_SETTLED</code></li>
-            <li>Neither the release nor its signing key is revoked.<code>REVOKED</code></li>
-            <li>Not older than what is already installed.<code>ROLLBACK</code></li>
-            <li>After Q-Day, classical releases need two observers from before.<code>CLASSICAL_AFTER_SUNSET</code></li>
+            <li>Two of three witnesses signed it.<code>NOT_COSIGNED</code></li>
+            <li>It extends the log the device saw last.<code>STALE_OR_FORKED</code></li>
+            <li>An hour has passed for watchers to object.<code>NOT_SETTLED</code></li>
+            <li>Neither release nor key is revoked.<code>REVOKED</code></li>
+            <li>Not older than what is installed.<code>ROLLBACK</code></li>
+            <li>After Q-Day, classical needs two prior observers.<code>CLASSICAL_AFTER_SUNSET</code></li>
           </ol>
         </div>
       </div>
@@ -236,34 +259,29 @@ footer{padding:40px 0 64px;border-top:1px solid var(--rule);color:var(--muted);f
   <section class="block" id="witnesses">
     <div class="wrap">
       <div class="head">
-        <h2>Witnesses and watchers</h2>
-        <p class="intro">Witnesses put a bond behind every signature: signing two different logs of the same size is provable on chain and costs the bond. Watchers need no stake. One honest watcher is enough to expose a lie.</p>
+        <h2>One honest watcher is enough.</h2>
+        <p>Witnesses bond every signature: signing two different logs of the same size is provable on chain and costs the bond. Watchers need no stake at all.</p>
       </div>
-      <div class="body">
-        <div class="scroll"><table><thead><tr><th>Witness</th><th>Key</th><th>Latest checkpoint</th></tr></thead><tbody id="wit"></tbody></table></div>
-        <p id="watch" style="margin-top:24px"></p>
-      </div>
+      <div class="scroll"><table><thead><tr><th>witness</th><th>key</th><th>latest checkpoint</th></tr></thead><tbody id="wit"></tbody></table></div>
+      <p id="watch" style="margin-top:28px"></p>
     </div>
   </section>
 
   <section class="block" id="proof">
     <div class="wrap">
       <div class="head">
-        <h2>On chain</h2>
-        <p class="intro">Every transaction the tools sent to QoreChain testnet, oldest first. Nothing here is mocked: open any link and the chain answers.</p>
+        <h2>Nothing here is mocked.</h2>
+        <p>Every transaction the tools sent to QoreChain testnet, oldest first. The settlement receipt below was re-read from chain state; open any link and the chain answers.</p>
       </div>
-      <div class="body">
-        <h3>Settlement receipt, re-read from the chain</h3>
-        <ul class="receipt" id="receipt"><li>Loading…</li></ul>
-        <dl class="addr" id="addr"></dl>
-        <div class="scroll"><table><thead><tr><th>UTC</th><th>What happened</th><th>Transaction</th></tr></thead><tbody id="txs"></tbody></table></div>
-      </div>
+      <div class="checks6" id="receipt"><div>Loading…</div></div>
+      <dl class="addr" id="addr"></dl>
+      <div class="scroll"><table><thead><tr><th>utc</th><th>what happened</th><th>transaction</th></tr></thead><tbody id="txs"></tbody></table></div>
     </div>
   </section>
 </main>
 
 <footer>
-  <div class="wrap">Kazashi is open source under the MIT licence. Built for QoreChain “Build Before Q-Day”. <span id="gen"></span></div>
+  <div class="wrap"><span>kazashi, MIT licensed. Built for QoreChain “Build Before Q-Day”.</span><span id="gen"></span></div>
 </footer>
 
 <script>
@@ -271,6 +289,61 @@ const TX = h => `https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/${h}`;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const short = h => h.length > 16 ? h.slice(0, 8) + "…" + h.slice(-6) : h;
 const $ = id => document.getElementById(id);
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+addEventListener("scroll", () => $("bar").classList.toggle("solid", scrollY > 40), { passive: true });
+
+/* ASCII lattice: a skewed 3D lattice (the maths under ML-DSA and ML-KEM), projected and snapped to
+   the character grid. Points that land in the same cell merge into a denser character. */
+(function lattice() {
+  const pre = $("lattice"), RAMP = " .:-=+*#%@";
+  let cols = 0, rows = 0, cw = 7.2;
+  const ch = 12, N = 3, pts = [], edges = [];
+  const id = (i, j, k) => ((i + N) * (2 * N + 1) + (j + N)) * (2 * N + 1) + (k + N);
+  for (let i = -N; i <= N; i++) for (let j = -N; j <= N; j++) for (let k = -N; k <= N; k++) {
+    pts.push([i + 0.35 * j, j + 0.2 * k, k + 0.15 * i, i === 0 && j === 0 && k === 0]);
+    if (i < N) edges.push([id(i, j, k), id(i + 1, j, k)]);
+    if (j < N) edges.push([id(i, j, k), id(i, j + 1, k)]);
+    if (k < N) edges.push([id(i, j, k), id(i, j, k + 1)]);
+  }
+  function size() {
+    const probe = document.createElement("span"); probe.textContent = "M".repeat(50); pre.append(probe);
+    cw = probe.getBoundingClientRect().width / 50 || 7.2; probe.remove();
+    cols = Math.ceil(pre.clientWidth / cw); rows = Math.ceil(pre.clientHeight / ch);
+  }
+  function frame(t) {
+    const a = t * 0.00012, b = 0.55 + Math.sin(t * 0.00007) * 0.25;
+    const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
+    const buf = new Float32Array(cols * rows), hot = new Int32Array(cols * rows);
+    const cx = cols * 0.74, cy = rows * 0.46, scale = Math.min(cols * cw * 0.5, rows * ch) / 7.5;
+    const P = pts.map(([x, y, z]) => {
+      const x1 = x * ca - z * sa, z1 = x * sa + z * ca, y1 = y * cb - z1 * sb, z2 = y * sb + z1 * cb, p = 14 / (z2 + 16);
+      return [cx + (x1 * scale * p) / cw, cy + (y1 * scale * p) / ch, Math.max(0.2, Math.min(1, (5 - z2) / 9))];
+    });
+    const put = (x, y, w) => { const c = Math.round(x), r = Math.round(y); if (c >= 0 && r >= 0 && c < cols && r < rows) buf[r * cols + c] += w; };
+    for (const [u, v] of edges) {  // edges snapped to the grid, sampled once per cell
+      const A = P[u], B = P[v], n = Math.max(2, Math.ceil(Math.hypot(B[0] - A[0], B[1] - A[1])));
+      for (let s = 1; s < n; s++) put(A[0] + (B[0] - A[0]) * s / n, A[1] + (B[1] - A[1]) * s / n, 0.16 * (A[2] + B[2]) / 2);
+    }
+    P.forEach(([x, y, w], n) => { put(x, y, 0.55 * w); if (pts[n][3]) { const c = Math.round(x), r = Math.round(y); if (c >= 0 && r >= 0 && c < cols && r < rows) hot[r * cols + c] = 1; } });
+    let out = "";
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const v = buf[r * cols + c];
+        if (hot[r * cols + c]) { out += "<i>@</i>"; continue; }
+        const g = RAMP[Math.min(RAMP.length - 1, Math.floor(v * 6))];
+        out += v > 0.5 ? `<b>${g}</b>` : g;
+      }
+      out += "\n";
+    }
+    pre.innerHTML = out;
+  }
+  let on = true, last = 0;
+  new IntersectionObserver(([e]) => { on = e.isIntersecting; }).observe(pre);
+  function loop(t) { if (on && t - last > 50) { frame(t); last = t; } requestAnimationFrame(loop); }
+  size(); addEventListener("resize", () => { size(); frame(performance.now()); });
+  if (still) frame(4000); else requestAnimationFrame(loop);
+})();
 
 const WHY = {
   DIGEST_MISMATCH: "The bytes don't match the fingerprint in the log.",
@@ -283,10 +356,8 @@ const WHY = {
   ROLLBACK: "Older than a version this device already installed.",
   CLASSICAL_AFTER_SUNSET: "Classically signed, and not recorded by two observers before Q-Day.",
 };
-const KIND = {
-  Release: ["Release", ""], Observed: ["Observed", "l1"], KeyHandover: ["Key handover", ""],
-  EmbargoCommit: ["Embargoed fix", ""], Sunset: ["Sunset", "sun"], Revoke: ["Revoked", "sun"],
-};
+const KIND = { Release: ["release", ""], Observed: ["observed", "l1"], KeyHandover: ["key handover", ""], EmbargoCommit: ["embargoed fix", ""], Sunset: ["sunset", "sun"], Revoke: ["revoked", "sun"] };
+const ICON = { ok: "ph-check-circle", bad: "ph-x-circle", wait: "ph-hourglass-medium" };
 
 function parse(result) {
   const m = result.match(/^(ACCEPTED|REFUSED)(?: as (L\d))?(?::\s*([A-Z_]+))?/) || [];
@@ -297,11 +368,9 @@ function parse(result) {
   return { tone, label, why };
 }
 
-/* The glyph: the 64 hex nibbles of a SHA-256 on an 8 × 8 grid; each nibble sets the ink density. */
 function glyph(hex, cls = "", reveal = false) {
   const g = document.createElement("div");
-  g.className = `glyph ${cls}${reveal ? " reveal" : ""}`;
-  g.setAttribute("aria-hidden", "true");
+  g.className = `glyph ${cls}${reveal ? " reveal" : ""}`; g.setAttribute("aria-hidden", "true");
   for (let i = 0; i < 64; i++) {
     const s = document.createElement("span");
     s.style.opacity = (0.08 + 0.92 * parseInt(hex[i] || "0", 16) / 15).toFixed(2);
@@ -326,18 +395,16 @@ async function check(file) {
   if (hits.length) {
     const e = hits[hits.length - 1];
     pair.insertAdjacentHTML("beforeend", `<span class="eq" aria-hidden="true">=</span>`);
-    pair.append(figure(e.digest, "lg ok", `log entry ${e.index}`));
+    pair.append(figure(e.digest, "lg ok", `entry ${e.index}`));
     box.append(pair);
     const v = done ? parse(done.result) : { tone: "ok", label: "In the log", why: "A device runs the full nine checks with kazashi check." };
-    box.insertAdjacentHTML("beforeend", `<p class="state ${v.tone}">${v.label}</p><p>${esc(v.why)}</p>
-      <p class="muted">${esc(e.artifact)} ${esc(e.version)}, signed by ${esc(e.pack.signer)}, recorded at block ${e.pack.height}. <a href="${TX(e.pack.tx)}">See the transaction</a></p>
-      <p class="mono muted">${hex}</p>`);
+    box.insertAdjacentHTML("beforeend", `<p class="state ${v.tone}"><i class="ph ${ICON[v.tone]}" aria-hidden="true"></i>${v.label}</p><p>${esc(v.why)}</p>
+      <p class="muted">${esc(e.artifact)} ${esc(e.version)}, signed by ${esc(e.pack.signer)} at block ${e.pack.height}. <a href="${TX(e.pack.tx)}">Transaction</a></p><p class="mono">${hex}</p>`);
   } else {
     box.append(pair);
-    box.insertAdjacentHTML("beforeend", `<p class="state bad">Refused</p><p>${WHY.NOT_IN_LOG} A device would not install it.</p><p class="mono muted">${hex}</p>`);
+    box.insertAdjacentHTML("beforeend", `<p class="state bad"><i class="ph ${ICON.bad}" aria-hidden="true"></i>Refused</p><p>${WHY.NOT_IN_LOG} A device would not install it.</p><p class="mono">${hex}</p>`);
   }
 }
-
 const drop = $("drop"), input = $("file");
 drop.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); input.click(); } });
 input.addEventListener("change", () => input.files[0] && check(input.files[0]));
@@ -346,55 +413,49 @@ drop.addEventListener("dragleave", () => drop.classList.remove("over"));
 drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); e.dataTransfer.files[0] && check(e.dataTransfer.files[0]); });
 
 const verdictRows = list => list.map(c => { const v = parse(c.result);
-  return `<tr><td class="mono">${esc(c.file)}</td><td class="v ${v.tone}">${v.label}</td><td class="muted">${esc(v.why)}</td></tr>`; }).join("");
+  return `<tr><td class="mono">${esc(c.file)}</td><td class="v ${v.tone}"><i class="ph ${ICON[v.tone]}" aria-hidden="true"></i> ${v.label}</td><td class="muted">${esc(v.why)}</td></tr>`; }).join("");
 
 function render(d) {
   D = d;
   const es = entries(d), cp = d.checkpoint, signed = new Set(cp.cosigs.map(c => c.name));
   $("note").innerHTML = esc(cp.body) + "\n" + d.witnesses.map(w =>
     `<span class="sig">— ${esc(w.name)} ${w.key} ${signed.has(w.name) ? "<b>signed</b>" : "<s>not signed</s>"}</span>`).join("\n");
-  $("f-entries").textContent = es.length;
-  $("f-packs").textContent = d.packs.length;
-  $("f-wit").textContent = `${cp.cosigs.length} of ${d.witnesses.length}`;
-  $("f-alarms").textContent = d.alarms.length;
-  $("netlabel").textContent = `QoreChain testnet, rollup ${d.rollup}`;
-  $("gen").textContent = `Data exported ${new Date(d.generated * 1000).toUTCString()}.`;
-
+  $("f-entries").textContent = es.length; $("f-packs").textContent = d.packs.length;
+  $("f-wit").textContent = `${cp.cosigs.length}/${d.witnesses.length}`; $("f-alarms").textContent = d.alarms.length;
+  $("netlabel").textContent = `Live on QoreChain testnet, rollup ${d.rollup}, ${es.length} entries`;
+  $("gen").textContent = `Data exported ${new Date(d.generated * 1000).toUTCString()}`;
   for (const e of es) {
     const [k, kc] = KIND[e.kind] || [e.kind, ""];
     const what = e.kind === "Sunset" ? "Q-Day switch flipped" : e.kind === "KeyHandover" ? "Classical key hands over to ML-DSA-87" : `${e.artifact} ${e.version}`;
     const li = document.createElement("li");
     li.innerHTML = `<span class="idx">${String(e.index).padStart(3, "0")}</span>`;
     li.append(glyph(e.digest, "sm"));
-    li.insertAdjacentHTML("beforeend", `<div class="what"><b>${esc(what)}</b><span class="kind ${kc}">${k}</span><span>Signed by ${esc(e.pack.signer)}, block ${e.pack.height}, ${new Date(e.pack.time * 1000).toISOString().slice(11, 16)} UTC</span></div>
-      <a class="tx mono" href="${TX(e.pack.tx)}">${short(e.pack.tx)}</a>`);
+    li.insertAdjacentHTML("beforeend", `<div class="what"><b>${esc(what)}</b><span class="kind ${kc}">${k}</span><small>signed by ${esc(e.pack.signer)}, block ${e.pack.height}, ${new Date(e.pack.time * 1000).toISOString().slice(11, 16)} UTC</small></div>
+      <a class="tx mono" href="${TX(e.pack.tx)}">${short(e.pack.tx)} <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>`);
     $("ledger").append(li);
   }
-
   $("checks").innerHTML = verdictRows(d.checks);
   $("wit").innerHTML = d.witnesses.map(w => { const c = cp.cosigs.find(c => c.name === w.name);
-    return `<tr><td>${esc(w.name)}</td><td class="mono muted">${w.key}</td><td class="${c ? "v ok" : "muted"}">${c ? `Signed at ${new Date(c.time * 1000).toISOString().slice(11, 19)} UTC` : "Not signed"}</td></tr>`; }).join("");
+    return `<tr><td>${esc(w.name)}</td><td class="mono muted">${w.key}</td><td class="${c ? "v ok" : "muted"}">${c ? `<i class="ph ph-seal-check" aria-hidden="true"></i> signed ${new Date(c.time * 1000).toISOString().slice(11, 19)} UTC` : "not signed"}</td></tr>`; }).join("");
   $("watch").innerHTML = d.alarms.length
-    ? d.alarms.map(a => `<span style="color:var(--bad);font-weight:500">Alarm</span> <span class="mono">${esc(a)}</span>`).join("<br>")
-    : `<span style="color:var(--ok);font-weight:500">No alarms.</span> <span class="muted">The watcher re-checked every signature, version and checkpoint, and matched every pack against QoreChain's own record.</span>`;
+    ? d.alarms.map(a => `<span style="color:var(--bad)"><i class="ph ph-warning" aria-hidden="true"></i> Alarm</span> <span class="mono">${esc(a)}</span>`).join("<br>")
+    : `<span style="color:var(--ok)"><i class="ph ph-shield-check" aria-hidden="true"></i> No alarms.</span> <span class="muted">The watcher re-checked every signature, version and checkpoint, and matched every pack against QoreChain's record.</span>`;
 }
 
 const RECEIPT = { rollupLayerBinding: "Rollup bound to its layer", batchStateRoot: "Batch state root matches", anchorOnChain: "Anchor exists on chain",
-  creatorAuthority: "Signer resolved from chain", pqcSignature: "ML-DSA-87 anchor signature valid", chainBinding: "Bound to this chain" };
-
+  creatorAuthority: "Signer resolved from chain", pqcSignature: "ML-DSA-87 anchor signature", chainBinding: "Bound to this chain" };
 fetch("data.json").then(r => r.json()).then(render).catch(() => { $("note").textContent = "No data yet. Run scripts/demo.sh to build the log."; });
 fetch("qday.json").then(r => r.json()).then(q => { $("qchecks").innerHTML = verdictRows(q.checks); }).catch(() => {});
 fetch("proof.json").then(r => r.json()).then(p => {
   const r = p.receipt;
-  $("receipt").innerHTML = r
-    ? Object.entries(r.checks).map(([k, ok]) => `<li class="${ok ? "" : "no"}">${RECEIPT[k] || esc(k)}</li>`).join("") + `<li class="${r.valid ? "" : "no"}"><b>${r.valid ? "Valid" : "Not valid"}</b> for batch ${r.batch}</li>`
-    : `<li class="no">No receipt yet.</li>`;
+  $("receipt").innerHTML = r ? Object.entries(r.checks).map(([k, ok]) => `<div class="${ok ? "" : "no"}"><i class="ph ${ok ? "ph-check-circle" : "ph-x-circle"}" aria-hidden="true"></i>${RECEIPT[k] || esc(k)}</div>`).join("") : `<div class="no">No receipt yet.</div>`;
   const sw = p.switch["switch.json"], sun = p.switch["switch-sunset.json"];
   $("addr").innerHTML = `<dt>Operator</dt><dd>qor1kt6ftg3tetd7srnnu0xpshwtgmvuc06z8jzw9q</dd><dt>Rollup</dt><dd>kazashi-1</dd>`
+    + (r ? `<dt>Receipt</dt><dd>batch ${r.batch}, ${r.valid ? "valid against live chain state" : "not valid"}</dd>` : "")
     + (sw ? `<dt>Q-Day switch</dt><dd>${esc(sw.address)}</dd><dt>Lock nobody holds</dt><dd>${esc(sw.lock)}</dd>` : "")
     + (sun ? `<dt>Sunset drill</dt><dd>${esc(sun.address)}</dd>` : "");
   $("txs").innerHTML = p.txs.map(t => `<tr><td class="mono muted">${t.time.slice(11, 19)}</td><td>${esc(t.label)}</td><td class="mono">${/^[0-9A-F]{64}$/.test(t.hash) ? `<a href="${TX(t.hash)}">${short(t.hash)}</a>` : esc(short(t.hash))}</td></tr>`).join("");
-}).catch(() => { $("receipt").innerHTML = `<li class="no">Run scripts/proof.py to build this.</li>`; });
+}).catch(() => { $("receipt").innerHTML = `<div class="no">Run scripts/proof.py to build this.</div>`; });
 </script>
 </body>
 </html>
