@@ -58,8 +58,8 @@ enum Cmd {
     Sign { #[arg(long)] key: String, msg_hex: String },
     /// Sign hex bytes with a qorechaind PQC key file (expanded ML-DSA-87 secret key, hex), e.g. a rollup anchor.
     SignQorechaind { keyfile: PathBuf, msg_hex: String },
-    /// Write web/data.json for the website.
-    ExportWeb { #[arg(long, default_value = "web/data.json")] out: PathBuf, files: Vec<PathBuf> },
+    /// Write web/public/data.json for the website.
+    ExportWeb { #[arg(long, default_value = "web/public/data.json")] out: PathBuf, files: Vec<PathBuf> },
 }
 
 fn home() -> PathBuf {

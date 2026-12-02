@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # One device, in order, against the live log: state carries forward (stored checkpoint, minimum version).
-# Then refresh web/data.json, PROOF.md and the public log snapshot.
+# Then refresh web/public/data.json, PROOF.md and the public log snapshot.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 export KAZASHI_REPO=$PWD KAZASHI_HOME=${KAZASHI_HOME:-$PWD/.kazashi}

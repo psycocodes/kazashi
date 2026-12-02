@@ -1,3 +1,7 @@
+// Imperative page behaviour shared by the landing page and the explorer (ported from the static site).
+let booted = false;
+export function boot() {
+if (booted) return; booted = true;
 const TX = h => `https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/${h}`;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const short = h => h.length > 16 ? h.slice(0, 8) + "…" + h.slice(-6) : h;
@@ -190,9 +194,9 @@ function render(d) {
 
 const RECEIPT = { rollupLayerBinding: "Rollup bound to its layer", batchStateRoot: "Batch state root matches", anchorOnChain: "Anchor exists on chain",
   creatorAuthority: "Signer resolved from chain", pqcSignature: "ML-DSA-87 anchor signature", chainBinding: "Bound to this chain" };
-fetch("data.json").then(r => r.json()).then(render).catch(() => { $("note").textContent = "No data yet. Run scripts/demo.sh to build the log."; });
-fetch("qday.json").then(r => r.json()).then(q => { $("qchecks").innerHTML = verdictRows(q.checks); }).catch(() => {});
-fetch("proof.json").then(r => r.json()).then(p => {
+fetch("/data.json").then(r => r.json()).then(render).catch(() => { $("note").textContent = "No data yet. Run scripts/demo.sh to build the log."; });
+fetch("/qday.json").then(r => r.json()).then(q => { $("qchecks").innerHTML = verdictRows(q.checks); }).catch(() => {});
+fetch("/proof.json").then(r => r.json()).then(p => {
   const r = p.receipt;
   $("receipt").innerHTML = r ? Object.entries(r.checks).map(([k, ok]) => `<div class="${ok ? "" : "no"}"><i class="ph ${ok ? "ph-check-circle" : "ph-x-circle"}" aria-hidden="true"></i>${RECEIPT[k] || esc(k)}</div>`).join("") : `<div class="no">No receipt yet.</div>`;
   const sw = p.switch["switch.json"], sun = p.switch["switch-sunset.json"];
@@ -202,3 +206,5 @@ fetch("proof.json").then(r => r.json()).then(p => {
     + (sun ? `<dt>Sunset drill</dt><dd>${esc(sun.address)}</dd>` : "");
   $("txs").innerHTML = p.txs.map(t => `<tr><td class="mono muted">${t.time.slice(11, 19)}</td><td>${esc(t.label)}</td><td class="mono">${/^[0-9A-F]{64}$/.test(t.hash) ? `<a href="${TX(t.hash)}">${short(t.hash)}</a>` : esc(short(t.hash))}</td></tr>`).join("");
 }).catch(() => { $("receipt").innerHTML = `<div class="no">Run scripts/proof.py to build this.</div>`; });
+
+}

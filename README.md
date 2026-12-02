@@ -133,7 +133,7 @@ cargo test                                  # 15 tests, incl. one attack per che
 (cd chain && npm ci)
 scripts/demo.sh --offline                   # whole flow locally, no chain
 scripts/demo.sh                             # live on diana (needs funded key: KAZASHI_FROM / KAZASHI_PQC)
-scripts/qday-sim.sh                         # post-sunset simulation -> web/qday.json
+scripts/qday-sim.sh                         # post-sunset simulation -> web/public/qday.json
 python3 -m http.server -d web 8080          # open http://localhost:8080
 ```
 

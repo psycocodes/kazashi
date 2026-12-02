@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Offline Q-Day simulation: same checker, a local log where the sunset entry has been posted.
-# Writes web/qday.json. Nothing here touches QoreChain.
+# Writes web/public/qday.json. Nothing here touches QoreChain.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export KAZASHI_HOME=$(mktemp -d) KAZASHI_REPO=$PWD
@@ -22,5 +22,5 @@ K sunset --key switch
 K observe --key obs-a --source npm npm:left-pad 1.3.1 $d/left-pad-1.3.1-forged.tgz
 K observe --key obs-b --source npm npm:left-pad 1.3.1 $d/left-pad-1.3.1-forged.tgz
 K cosign --key w0; K cosign --key w2
-KAZASHI_NOW=$(( $(date +%s) + 7200 )) ./target/release/kazashi export-web --out web/qday.json $d/*
+KAZASHI_NOW=$(( $(date +%s) + 7200 )) ./target/release/kazashi export-web --out web/public/qday.json $d/*
 rm -rf "$KAZASHI_HOME"

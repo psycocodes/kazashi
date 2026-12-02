@@ -34,5 +34,5 @@ receipt = None
 if rc:
     r = json.loads(rc[-1].read_text())
     receipt = {"batch": r["receipt"]["batchIndex"], "valid": r["verification"]["valid"], "checks": r["verification"]["checks"]}
-(root / "web/proof.json").write_text(json.dumps({"txs": [{"time": t, "label": l, "hash": h} for t, l, h in rows], "switch": sw, "receipt": receipt}, indent=1))
+(root / "web/public/proof.json").write_text(json.dumps({"txs": [{"time": t, "label": l, "hash": h} for t, l, h in rows], "switch": sw, "receipt": receipt}, indent=1))
 print(f"PROOF.md: {len(used)} of {len(rows)} txs grouped")
