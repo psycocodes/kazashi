@@ -27,7 +27,7 @@ Each row below names a test in `crates/kazashi-core/src/tests.rs`, run with `car
 | T12 | The rollup submitter posts a batch with a wrong state root (for example, to steal deposits) | The watchtower re-executes the batch from inbox data on chain and files a fraud proof; the submitter's bond is slashed | rollup `challenge-batch` | live drill, see `PROOF.md` |
 | T13 | A withdrawal is replayed | The chain pays each withdrawal leaf once | chain refusal | live, see `PROOF.md` |
 | T15 | Someone claims the Q-Day bounty without breaking secp256k1, or copies a pending claim from the mempool | The lock's x coordinate is a hash output, re-derived on chain, so nobody holds its key. The digest is computed in the contract and bound to the payout address. | `not a break` revert | live, see `PROOF.md` §4 |
-| T16 | A witness equivocates and keeps its bond, or unbonds before it can be slashed | `slashEquivocation` checks both ML-DSA-87 cosignatures with `pqcVerify`. Unbonding waits for a delay. | slashed on chain | live, see `PROOF.md` §4 |
+| T16 | A witness equivocates and keeps its bond, or unbonds before it can be slashed | `slashEquivocation` checks both ML-DSA-87 cosignatures with `pqcVerify`. Unbonding waits for a delay. | slashed on chain | live drill (demo account as witness and reporter, synthetic checkpoints), see `PROOF.md` §4 |
 | T14 | An embargoed fix leaks, or the vendor quietly ships a different fix | Only holders of the ML-KEM-1024 key can open it, AEAD rejects tampering, and the sealed blob's hash is committed in the log before release | open fails, or "commitment in log: NO" | `mlkem1024_seal_open` |
 
 ## Failure cases

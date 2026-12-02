@@ -36,7 +36,7 @@ Built for the QoreChain "Build Before Q-Day" hackathon, Protocol Builders track.
 - **Witness bond and slashing.**
   - A witness bonds against its ML-DSA-87 key.
   - `slashEquivocation()` takes two C2SP cosignature texts with the same origin and size but different roots. It checks both with `pqcVerify` (precompile `0x…0a01`) and pays half the bond to the reporter and half to the pot.
-  - Live: a witness was slashed.
+  - Live slashing drill: the bonded witness and the reporter are the same demo EVM account, and the two conflicting checkpoints are synthetic. The two ML-DSA-87 cosignatures are real (key `w2`), and `pqcVerify` checked both on chain.
 - **Manual switch.** 2-of-3 switch holders sign the sunset message with ML-DSA-87, checked with `pqcVerify`. Live on a second instance.
 - The matching `sunset` entry is in the log, referencing that transaction.
 

@@ -24,10 +24,22 @@ const rest = new RestClient("https://api-testnet.qore.host");
 const load = () => (existsSync(STATE) ? JSON.parse(readFileSync(STATE, "utf8")) : { batches: [] });
 const save = (s) => writeFileSync(STATE, JSON.stringify(s, (_, v) => (typeof v === "bigint" ? v.toString() : v), 2));
 
-function tx(label, args, gas = "1500000") {
-  const out = execFileSync(join(ROOT, "scripts/qtx.sh"), args, {
-    env: { ...process.env, GAS: gas, FEES: `${gas}uqor` }, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"],
-  }).trim();
+function tx(label, args, gas = "1500000", allowRefusal = false) {
+  let out;
+  try {
+    out = execFileSync(join(ROOT, "scripts/qtx.sh"), args, {
+      env: { ...process.env, GAS: gas, FEES: `${gas}uqor` }, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"],
+    }).trim();
+  } catch (e) {
+    // A refused tx still has a hash (CheckTx or DeliverTx failure): record it as evidence of the refusal.
+    const err = String(e.stderr || "");
+    const hash = [...err.matchAll(/"txhash":"([0-9A-F]{64})"/g)].pop()?.[1] || "none";
+    const reason = (err.match(/AssertionError: (.*)/) || err.match(/"raw_log":"([^"]*)"/) || [, err.slice(-300)])[1];
+    appendFileSync(join(ROOT, "chain/txlog.tsv"), `${new Date().toISOString()}\tREFUSED ${label}: ${reason}\t${hash}\n`);
+    console.log(`REFUSED ${label}: ${reason} (tx ${hash})`);
+    if (allowRefusal) return hash;
+    throw e;
+  }
   const hash = out.split("\n").pop();
   appendFileSync(join(ROOT, "chain/txlog.tsv"), `${new Date().toISOString()}\t${label}\t${hash}\n`);
   console.log(`${label}: ${hash}`);
@@ -104,7 +116,8 @@ if (cmd === "deposit") {
   const proof = qledgerWithdrawalProof(CHAIN_ID, ROLLUP, ws, pos).map(bytesToHex).join(",");
   const args = ["tx", "rdk", "execute-withdrawal", ROLLUP, String(b.index), String(w.index), w.recipient, "uqor", String(w.amount)];
   if (proof) args.push("--proof", proof);
-  tx(`execute withdrawal #${w.index} of batch ${b.index} (${w.amount}uqor)`, args);
+  const again = process.argv.includes("--repeat");
+  tx(`${again ? "repeat " : ""}execute withdrawal #${w.index} of batch ${b.index} (${w.amount}uqor)`, args, "1500000", again);
 } else if (cmd === "receipt") {
   // RDK settlement receipt for an anchored batch, verified against live chain state (6 checks).
   const client = createRdkClient({ network: "testnet" });
