@@ -149,6 +149,41 @@
    "time": "2026-12-02T20:23:51.752Z",
    "label": "fraud drill: wrong batch 3 + our watchtower's 4930 B fraud proof in one tx (fraud upheld, challenger qor1kt6ftg3tetd7srnnu0xpshwtgmvuc06z8jzw9q)",
    "hash": "99A3189B434DBCDBF0BDB8C6A9D419152CC3BA07A74E370D1AEBBB8E037F1D0E"
+  },
+  {
+   "time": "2026-12-02T21:53:55.902Z",
+   "label": "EVM request pot withdrawal of 1 QOR (payable after the 7-day delay)",
+   "hash": "0x7938e642d089ea79040abe1d51acd0e9111b46e34f165b90f8bb62aa204fa9de"
+  },
+  {
+   "time": "2026-12-02T21:54:03.554Z",
+   "label": "EVM REFUSED pot withdrawal before the 7-day delay: not yet",
+   "hash": "0xbd4554ae0e17bc31fbe8605e549aa76d450bc0f6a03c3af02eedac38be5e85da"
+  },
+  {
+   "time": "2026-12-02T21:57:53.151Z",
+   "label": "release npm:kazashi-hello 1.0.0 by acme",
+   "hash": "E091389DD8C8CF71EC03001034605985B4DFFE8BB3C60B0BBD97A52EA044E571"
+  },
+  {
+   "time": "2026-12-02T21:58:02.871Z",
+   "label": "observed npm:left-pad 1.3.0 (npm) by obs-a",
+   "hash": "B93CF46665226102B868ADE9D551F683B2D3CB7F78C0221EC1829A9D89F03334"
+  },
+  {
+   "time": "2026-12-02T21:58:11.925Z",
+   "label": "observed npm:left-pad 1.3.0 (npm) by obs-b",
+   "hash": "88AF59C02D88EC6A7CFCB0AA41A859356AA4014549B2DC792496A4EAA2D68ACD"
+  },
+  {
+   "time": "2026-12-02T22:01:15.180Z",
+   "label": "observed arch:ttyd 1.7.7-4 (arch) by obs-a",
+   "hash": "6B461CF8298F325E3B91796C4C61C4EF868ED8F4E8BC1A6C83D408406E4BE36B"
+  },
+  {
+   "time": "2026-12-02T22:01:41.609Z",
+   "label": "observed arch:ttyd 1.7.7-4 (arch) by obs-b",
+   "hash": "1B788C9D4B6354DDF92BC341D889503C1A20FEC142C2C657442D7B8E12B2AA6D"
   }
  ],
  "switch": {

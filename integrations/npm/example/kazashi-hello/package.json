@@ -1,0 +1,7 @@
+{
+  "name": "kazashi-hello",
+  "version": "1.0.0",
+  "description": "A tiny package whose author signs each release into the Kazashi log (Level 2).",
+  "main": "index.js",
+  "license": "MIT"
+}

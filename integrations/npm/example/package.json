@@ -1,0 +1,7 @@
+{
+  "name": "kazashi-npm-example",
+  "private": true,
+  "description": "Example project: check every dependency against the Kazashi log before installing.",
+  "scripts": { "verify": "node ../npm-check.mjs package-lock.json" },
+  "dependencies": { "kazashi-hello": "file:kazashi-hello-1.0.0.tgz", "left-pad": "1.3.0" }
+}

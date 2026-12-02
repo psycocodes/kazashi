@@ -32,6 +32,11 @@ Cosmos-lane links open the chain's REST record. EVM hashes can be looked up on `
 | 19:16:09 | observed by obs-a | [`4C49BDEF43B75491…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/4C49BDEF43B75491D604CEED8D488DF127B59D21E78A1ADB1C98BDE92D108642) |
 | 19:16:18 | observed by obs-b | [`EDC16E09561E5276…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/EDC16E09561E5276E118C7E409C9EABDABB0EE8513AC4108C8DBFB426FE15240) |
 | 20:22:14 | revoke by acme | [`3CB9133386742394…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/3CB91333867423946F642474C160DAE67EC7739CAEAA96E28434F5FD55506F96) |
+| 21:57:53 | release npm:kazashi-hello 1.0.0 by acme | [`E091389DD8C8CF71…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/E091389DD8C8CF71EC03001034605985B4DFFE8BB3C60B0BBD97A52EA044E571) |
+| 21:58:02 | observed npm:left-pad 1.3.0 (npm) by obs-a | [`B93CF46665226102…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/B93CF46665226102B868ADE9D551F683B2D3CB7F78C0221EC1829A9D89F03334) |
+| 21:58:11 | observed npm:left-pad 1.3.0 (npm) by obs-b | [`88AF59C02D88EC6A…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/88AF59C02D88EC6A7CFCB0AA41A859356AA4014549B2DC792496A4EAA2D68ACD) |
+| 22:01:15 | observed arch:ttyd 1.7.7-4 (arch) by obs-a | [`6B461CF8298F325E…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/6B461CF8298F325E3B91796C4C61C4EF868ED8F4E8BC1A6C83D408406E4BE36B) |
+| 22:01:41 | observed arch:ttyd 1.7.7-4 (arch) by obs-b | [`1B788C9D4B6354DD…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/1B788C9D4B6354DDF92BC341D889503C1A20FEC142C2C657442D7B8E12B2AA6D) |
 
 ## 3. Watchtower: batches, fraud drill and challenge
 
@@ -57,3 +62,5 @@ Cosmos-lane links open the chain's REST record. EVM hashes can be looked up on `
 | 19:14:37 | EVM slash witness w2 for equivocation (2 ML-DSA-87 cosigs checked by pqcVerify) | `0x866c7206ae86fbeb8987e5ff7e7fd299c3d8bdf0c87a3797d1843e57bdb6ebe0` |
 | 19:15:00 | EVM deploy KazashiSwitch at 0x9222721F318724FCfB72862225DA8b14DA4f19E8 (lock 0xE0f260E1485f5ee9E65FaF8A5Ea47f8eb4D651fe, 2-of-3 switch holders) | `0xd283c3800a1dfedeb96c89a41fd254948a54fa0a7dbb95d1493ac5ba8e659308` |
 | 19:15:04 | EVM manual sunset: 2-of-3 switch holders, ML-DSA-87 via pqcVerify | `0x5606e426c402a9e4241246f1e2323af52a490e064f76113237f5886330503c64` |
+| 21:53:55 | EVM request pot withdrawal of 1 QOR (payable after the 7-day delay) | `0x7938e642d089ea79040abe1d51acd0e9111b46e34f165b90f8bb62aa204fa9de` |
+| 21:54:03 | EVM REFUSED pot withdrawal before the 7-day delay: not yet | `0xbd4554ae0e17bc31fbe8605e549aa76d450bc0f6a03c3af02eedac38be5e85da` |

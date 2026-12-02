@@ -35,16 +35,35 @@ Built for the QoreChain "Build Before Q-Day" hackathon, Protocol Builders track.
 - **Pot.**
   - `fund()`: anyone can add QOR.
   - `requestWithdraw()`, then `withdraw()` after 7 days. The delay stops funders from fleeing when they see a claim coming.
+  - Live: a 1 QOR withdrawal was requested (payable from 9 Dec), and an early `withdraw()` was refused on chain with `not yet`.
 - **Witness bond and slashing.**
   - A witness bonds against its ML-DSA-87 key.
   - `slashEquivocation()` takes two C2SP cosignature texts with the same origin and size but different roots. It checks both with `pqcVerify` (precompile `0x…0a01`) and pays half the bond to the reporter and half to the pot.
   - Live slashing drill: the bonded witness and the reporter are the same demo EVM account, and the two conflicting checkpoints are synthetic. The two ML-DSA-87 cosignatures are real (key `w2`), and `pqcVerify` checked both on chain.
 - **Manual switch.** 2-of-3 switch holders sign the sunset message with ML-DSA-87, checked with `pqcVerify`. Live on a second instance.
 - The matching `sunset` entry is in the log, referencing that transaction.
+- **Sunset relay.** `node chain/switch.mjs relay --follow` watches the contract. When `sunset` flips (either trigger), it finds the `Sunset` event and posts the matching log entry with the switch key. `kazashi sunset` skips a switch transaction that is already logged, so the relay is safe to re-run; on the drill instance it finds the 2-of-3 transaction and reports it as already logged.
+
+**Integrations** ([`integrations/`](integrations/), live on testnet; PROOF.md §2):
+
+| Ecosystem | Observer (Level 1, no vendor work) | Device-side check |
+|---|---|---|
+| npm | `integrations/npm/npm-observer.mjs --key obs-a [--follow] left-pad@1.3.0` downloads the tarball, checks its sha512 integrity, verifies the registry's ECDSA signature with npm's published keys, then posts. Unverifiable releases are skipped. | `node integrations/npm/npm-check.mjs package-lock.json && npm ci` checks every locked tarball (from npm's cache by integrity, or downloaded) with the device checker. |
+| Arch Linux | `integrations/pacman/arch-observer.sh --key obs-a <pkg file>` verifies the packager's signature against the Arch keyring (`gpgv`), then posts. | A pacman `PreTransaction` hook (`integrations/pacman/install.sh`) checks every downloaded package; report-only by default, `--enforce` aborts the transaction. |
+
+Live results:
+- `kazashi-hello@1.0.0`, a package whose author signs releases with ML-DSA-87 (`kazashi release`), is accepted as **L2** once settled.
+- The real `left-pad@1.3.0` and Arch `ttyd 1.7.7-4` were each observed by two observers with verified classical signatures. Because both were first recorded **after** this log's sunset, devices refuse them with `CLASSICAL_AFTER_SUNSET`. That is the rule working as intended: after Q-Day, a classical signature counts only if it was witnessed before.
+
+**Running unattended** (started on the demo machine):
+- `kazashi watch --chain --follow` re-syncs from QoreChain and re-checks every pack against the chain's inbox commitments every 60 s, in its own state directory, set up with `kazashi init`.
+- `node chain/rollup.mjs watchtower --challenge --follow` re-executes every batch and challenges a wrong one.
+- The sunset relay, and the two npm observers in `--follow` mode.
 
 **Roadmap (not built, so not claimed):**
 - In-browser WASM checker.
-- Observer automation for npm and Pixel feeds.
+- Pixel / Android observers and an Android update check.
+- Following the full npm change feed (the observer polls a watch list) and AUR packages (built from source, so they need rebuild attestors).
 - LMS signatures.
 - Attestors that rebuild packages from source.
 
@@ -163,7 +182,8 @@ node chain/rollup.mjs batch [--anchor]      # plan + submit the next batch (anch
 node chain/rollup.mjs receipt 2             # RDK settlement receipt, 6 checks against live chain state
 node chain/rollup.mjs execute 0 0           # after the 1 h window: pay withdrawal (run twice: refused)
 node chain/rollup.mjs bad-batch             # fraud drill: wrong state root
-node chain/rollup.mjs watchtower --challenge
+node chain/rollup.mjs watchtower --challenge [--follow]
+kazashi watch --chain --follow --every 60   # unattended watcher: re-sync from the chain and re-check, forever
 ```
 
 Q-Day switch (EVM). Open an EVM window first with the deployer's ML-DSA-87 key (`tx pqc open-evm-window`):
@@ -171,7 +191,8 @@ Q-Day switch (EVM). Open an EVM window first with the deployer's ML-DSA-87 key (
 ```sh
 node chain/compile.mjs
 export DEPLOYER_KEY=0x...                   # deployer's eth_secp256k1 key; never written to disk
-node chain/switch.mjs deploy | fund 5 | claim-test | bond w2 | slash w2 | status
+node chain/switch.mjs deploy | fund 5 | claim-test | bond w2 | slash w2 | status | request-withdraw 1 | withdraw
+node chain/switch.mjs relay [--follow]      # no key needed: posts the sunset log entry once the contract flips
 SWITCH_STATE=switch-sunset.json node chain/switch.mjs deploy && SWITCH_STATE=switch-sunset.json node chain/switch.mjs sunset
 ```
 

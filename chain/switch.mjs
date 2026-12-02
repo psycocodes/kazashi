@@ -1,7 +1,8 @@
 // KazashiSwitch on the QoreChain EVM (diana, chain id 9800): deploy, fund the pot, show that a
 // fake Proof of Break is refused, bond a witness, slash it for equivocation, and run the manual
 // k-of-n ML-DSA-87 sunset. The deployer key comes from DEPLOYER_KEY (never written to disk).
-// usage: DEPLOYER_KEY=0x... node chain/switch.mjs <deploy|fund|claim-test|bond|slash|sunset|status>
+// usage: DEPLOYER_KEY=0x... node chain/switch.mjs <deploy|fund|claim-test|bond|slash|sunset|status|request-withdraw|withdraw>
+//        node chain/switch.mjs relay [--follow]   (read-only on the EVM; needs no DEPLOYER_KEY)
 import { ethers } from "ethers";
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync, existsSync, appendFileSync } from "node:fs";
@@ -13,7 +14,7 @@ const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = join(HERE, "..");
 const STATE = join(HERE, process.env.SWITCH_STATE || "switch.json"); // switch-sunset.json = the instance used for the sunset drill
 const { abi, bytecode } = JSON.parse(readFileSync(join(HERE, "KazashiSwitch.json"), "utf8"));
 const provider = new ethers.JsonRpcProvider("https://evm-testnet.qore.host", 9800);
-const wallet = new ethers.Wallet(process.env.DEPLOYER_KEY, provider);
+const wallet = process.env.DEPLOYER_KEY ? new ethers.Wallet(process.env.DEPLOYER_KEY, provider) : null; // only writes need it
 const st = existsSync(STATE) ? JSON.parse(readFileSync(STATE, "utf8")) : {};
 const kz = (...a) => execFileSync(join(ROOT, "target/release/kazashi"), a, { encoding: "utf8" }).trim();
 const log = (label, hash) => { appendFileSync(join(HERE, "txlog.tsv"), `${new Date().toISOString()}\tEVM ${label}\t${hash}\n`); console.log(`${label}: ${hash}`); };
@@ -33,7 +34,7 @@ function lockCtr(rung) {
 }
 
 async function send(label, p) { const tx = await p; const r = await tx.wait(); if (r.status !== 1) throw new Error(`${label} failed`); log(label, tx.hash); return r; }
-const c = () => new ethers.Contract(st.address, abi, wallet);
+const c = () => new ethers.Contract(st.address, abi, wallet ?? provider);
 const cmd = process.argv[2];
 
 if (cmd === "deploy") {
@@ -75,6 +76,39 @@ if (cmd === "deploy") {
 } else if (cmd === "status") {
   const k = c();
   console.log({ address: st.address, lock: await k.lock(), pot: ethers.formatEther(await k.pot()), sunset: await k.sunset(), deployer: wallet.address });
+} else if (cmd === "request-withdraw") {
+  // A funder asks for part of its pot contribution back; it becomes payable only after the withdrawal delay (7 days).
+  const amt = process.argv[3] || "1";
+  await send(`request pot withdrawal of ${amt} QOR (payable after the 7-day delay)`, c().requestWithdraw(ethers.parseEther(amt)));
+  const w = await c().withdrawals(wallet.address);
+  console.log(`pending ${ethers.formatEther(w.amount)} QOR, not before ${new Date(Number(w.notBefore) * 1000).toISOString()}`);
+} else if (cmd === "withdraw") {
+  // Sent with a fixed gas limit so an early withdrawal is refused on chain (a failed tx), not just in a local simulation.
+  const reason = await c().withdraw.staticCall().then(() => null, (e) => e.reason || e.shortMessage);
+  const tx = await c().withdraw({ gasLimit: 200_000 });
+  const r = await tx.wait().catch((e) => e.receipt);
+  if (r.status === 1) log("withdraw from the pot after the delay", tx.hash);
+  else log(`REFUSED pot withdrawal before the 7-day delay: ${reason}`, tx.hash);
+} else if (cmd === "relay") {
+  // Sunset relay: once the contract's sunset flips (Proof of Break or manual k-of-n), post the matching sunset entry
+  // to the log with the switch key. `kazashi sunset` skips a switch tx that is already logged, so re-runs are safe.
+  const deploy = readFileSync(join(HERE, "txlog.tsv"), "utf8").split("\n").find((l) => l.includes(`deploy KazashiSwitch at ${st.address}`));
+  const from = deploy ? (await provider.getTransactionReceipt(deploy.split("\t")[2])).blockNumber : 0;
+  const k = c();
+  if (process.argv.includes("--follow")) console.log(`relay: watching ${st.address} for the sunset every 15 s`);
+  for (;;) {
+    if (await k.sunset()) {
+      const [ev] = await k.queryFilter(k.filters.Sunset(), from);
+      if (!ev) throw new Error("sunset is set but no Sunset event was found");
+      const trigger = Number(ev.args.trigger); // 0 = Proof of Break, 1 = manual k-of-n
+      console.log(`${st.address}: sunset flipped by ${trigger === 0 ? "Proof of Break" : "2-of-3 switch holders"} in ${ev.transactionHash}`);
+      execFileSync(join(ROOT, "target/release/kazashi"), ["sunset", "--key", "switch", "--tx", ev.transactionHash, ...(trigger === 0 ? ["--proof-of-break"] : [])],
+        { stdio: "inherit", env: { ...process.env, KAZASHI_REPO: ROOT } });
+      break;
+    }
+    if (!process.argv.includes("--follow")) { console.log(`${st.address}: sunset not flipped; nothing to relay`); break; }
+    await new Promise((ok) => setTimeout(ok, 15000));
+  }
 } else {
-  console.error("usage: node chain/switch.mjs <deploy|fund|claim-test|bond|slash|sunset|status>"); process.exit(2);
+  console.error("usage: node chain/switch.mjs <deploy|fund|claim-test|bond|slash|sunset|status|request-withdraw|withdraw|relay>"); process.exit(2);
 }

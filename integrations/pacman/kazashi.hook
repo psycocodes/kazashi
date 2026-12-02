@@ -1,0 +1,15 @@
+# pacman hook: check packages against the Kazashi log before they are installed.
+# Install with integrations/pacman/install.sh. Report-only by default; to block refused packages,
+# change the Exec line to: Exec = /usr/local/bin/kazashi-pacman-check --enforce
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = *
+
+[Action]
+Description = Checking packages against the Kazashi log...
+When = PreTransaction
+Exec = /usr/local/bin/kazashi-pacman-check
+NeedsTargets
+AbortOnFail

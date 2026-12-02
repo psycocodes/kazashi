@@ -51,7 +51,8 @@ enum Cmd {
     /// Device: run the 9 install rules on a file.
     Check { file: PathBuf, #[arg(long)] now: Option<u64>, #[arg(long)] dry: bool },
     /// Watcher: re-verify every pack, checkpoint and cosignature; --chain compares against QoreChain.
-    Watch { #[arg(long)] ci: Option<PathBuf>, #[arg(long)] chain: bool },
+    /// --follow re-syncs from QoreChain and re-checks every --every seconds, forever (alarms are printed, not fatal).
+    Watch { #[arg(long)] ci: Option<PathBuf>, #[arg(long)] chain: bool, #[arg(long)] follow: bool, #[arg(long, default_value_t = 30)] every: u64 },
     /// Print a key's ML-DSA-87 public key (hex).
     Pubkey { name: String },
     /// ML-DSA-87-sign hex bytes with a key (pure, empty context: what pqcVerify checks).
@@ -221,6 +222,34 @@ fn sync(feed: Option<String>) -> Result<()> {
     Ok(())
 }
 
+/// One watcher pass over the local log; with `chain`, also match every pack against QoreChain's inbox commitments.
+/// Prints the result and returns whether it was clean.
+fn watch_once(ci: Option<&[(String, String)]>, chain: bool) -> Result<bool> {
+    let (log, policy) = (load_log()?, load_policy()?);
+    let mut alarms: Vec<String> = log.watch(&policy, ci).iter().map(|a| format!("{a:?}")).collect();
+    if chain {
+        for (i, pp) in log.packs.iter().enumerate().filter(|(_, p)| p.inbox_seq > 0) {
+            let url = format!("https://api-testnet.qore.host/qorechain/rdk/v1/posted_data/{}/{}", log.rollup_id, pp.inbox_seq);
+            let out = Command::new("curl").args(["-sf", &url]).output()?;
+            let v: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap_or_default();
+            let want = hex::encode(Sha256::digest(pp.pack.encode()));
+            if v["posted_data"]["data_hash"] != want.as_str() {
+                alarms.push(format!("PackNotOnChain {{ pack: {i}, inbox_seq: {} }}", pp.inbox_seq));
+            }
+        }
+        println!("chain: {} packs checked against QoreChain inbox commitments", log.packs.iter().filter(|p| p.inbox_seq > 0).count());
+    }
+    let cp = log.checkpoint();
+    println!("log: {} packs, {} entries, root {}", log.packs.len(), cp.size, hex::encode(cp.root));
+    if alarms.is_empty() {
+        println!("OK: every pack signature, version sequence, checkpoint and cosignature checks out");
+    }
+    for a in &alarms {
+        println!("ALARM {a}");
+    }
+    Ok(alarms.is_empty())
+}
+
 fn main() -> Result<()> {
     let cli = Cli::parse();
     std::fs::create_dir_all(home().join("keys"))?;
@@ -263,14 +292,15 @@ fn main() -> Result<()> {
             for s in specs.chunks(4) {
                 es.push(entry(&seed, Kind::Release, &s[0], &s[1], s[2].parse()?, min_seq, epoch, file_digest(Path::new(&s[3]))?, vec![]));
             }
-            post(cli.offline, &seed, es, &format!("release by {key}"))?;
+            let what: Vec<String> = specs.chunks(4).map(|s| format!("{} {}", s[0], s[1])).collect();
+            post(cli.offline, &seed, es, &format!("release {} by {key}", what.join(", ")))?;
         }
         Cmd::Observe { key, source, artifact, version, file, classical_sig } => {
             let seed = ml_seed(&key)?;
             let sig = hex::decode(classical_sig)?;
             let ext = observed_ext(&source, 0, &sig, &Sha256::digest(&sig).into());
             let e = entry(&seed, Kind::Observed, &artifact, &version, 0, 0, 0, file_digest(&file)?, ext);
-            post(cli.offline, &seed, vec![e], &format!("observed by {key}"))?;
+            post(cli.offline, &seed, vec![e], &format!("observed {artifact} {version} ({source}) by {key}"))?;
         }
         Cmd::Revoke { key, leaf, reason } => {
             let seed = ml_seed(&key)?;
@@ -320,8 +350,13 @@ fn main() -> Result<()> {
             let r: [u8; 32] = if tx.is_empty() { [0; 32] } else { hex::decode(tx.trim_start_matches("0x"))?.try_into().map_err(|_| anyhow::anyhow!("tx is 32 bytes"))? };
             // ext = trigger (0 = Proof of Break, 1 = manual) | reference to the switch transaction
             let ext = [&[u8::from(!proof_of_break)][..], &r].concat();
+            // Idempotent for the relay: one log entry per switch transaction.
+            if r != [0; 32] && load_log()?.packs.iter().flat_map(|p| &p.pack.entries).any(|e| e.kind == Kind::Sunset && e.ext.get(1..) == Some(&r[..])) {
+                println!("sunset for switch tx {tx} is already in the log; nothing to post");
+                return Ok(());
+            }
             let e = entry(&seed, Kind::Sunset, "sunset", "", 0, 0, 0, [0; 32], ext);
-            post(cli.offline, &seed, vec![e], &format!("sunset (manual) by {key}"))?;
+            post(cli.offline, &seed, vec![e], &format!("sunset ({}) by {key}", if proof_of_break { "Proof of Break" } else { "manual" }))?;
         }
         Cmd::Cosign { key } => {
             let mut log = load_log()?;
@@ -371,35 +406,25 @@ fn main() -> Result<()> {
                 }
             }
         }
-        Cmd::Watch { ci, chain } => {
-            let (log, policy) = (load_log()?, load_policy()?);
+        Cmd::Watch { ci, chain, follow, every } => {
             let ci: Option<Vec<(String, String)>> = ci
                 .map(|p| -> Result<_> {
                     Ok(std::fs::read_to_string(p)?.lines().filter_map(|l| l.split_once(' ')).map(|(a, v)| (a.into(), v.trim().into())).collect())
                 })
                 .transpose()?;
-            let mut alarms: Vec<String> = log.watch(&policy, ci.as_deref()).iter().map(|a| format!("{a:?}")).collect();
-            if chain {
-                for (i, pp) in log.packs.iter().enumerate().filter(|(_, p)| p.inbox_seq > 0) {
-                    let url = format!("https://api-testnet.qore.host/qorechain/rdk/v1/posted_data/{}/{}", log.rollup_id, pp.inbox_seq);
-                    let out = Command::new("curl").args(["-sf", &url]).output()?;
-                    let v: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap_or_default();
-                    let want = hex::encode(Sha256::digest(pp.pack.encode()));
-                    if v["posted_data"]["data_hash"] != want.as_str() {
-                        alarms.push(format!("PackNotOnChain {{ pack: {i}, inbox_seq: {} }}", pp.inbox_seq));
-                    }
+            if !follow {
+                if !watch_once(ci.as_deref(), chain)? {
+                    std::process::exit(4);
                 }
-                println!("chain: {} packs checked against QoreChain inbox commitments", log.packs.iter().filter(|p| p.inbox_seq > 0).count());
+                return Ok(());
             }
-            let cp = log.checkpoint();
-            println!("log: {} packs, {} entries, root {}", log.packs.len(), cp.size, hex::encode(cp.root));
-            if alarms.is_empty() {
-                println!("OK: every pack signature, version sequence, checkpoint and cosignature checks out");
-            } else {
-                for a in &alarms {
-                    println!("ALARM {a}");
+            // Unattended: pick up new packs from the chain, re-check everything, keep going after an alarm.
+            loop {
+                println!("--- {}", now());
+                if let Err(e) = sync(None).and_then(|_| watch_once(ci.as_deref(), chain)) {
+                    println!("round failed (will retry): {e:#}");
                 }
-                std::process::exit(4);
+                std::thread::sleep(std::time::Duration::from_secs(every));
             }
         }
         Cmd::Init { site } => {
