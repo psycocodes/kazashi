@@ -2,7 +2,6 @@ import { Bar, Footer, Boot } from "./chrome";
 import Dither from "./dither";
 import Rotator from "./rotator";
 import Cube from "./cube";
-import DotGrid from "./dotgrid";
 
 export const metadata = { title: "Kazashi: proof of what software was real before Q-Day" };
 
@@ -28,7 +27,6 @@ export default function Home() {
       <Bar />
       <main id="top">
         <section className="hero">
-          <DotGrid />
           <div className="wrap herogrid">
             <div>
               <p className="eyebrow"><i aria-hidden="true"></i><span id="netlabel">Live on QoreChain testnet</span></p>
@@ -192,7 +190,6 @@ export default function Home() {
         </section>
 
         <section className="final">
-          <DotGrid gap={30} radius={180} />
           <div className="wrap" data-rise>
             <div className="art"><Dither kind="chain" px={4} /></div>
             <h2>Record it now. Prove it later.</h2>
