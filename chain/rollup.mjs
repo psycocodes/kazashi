@@ -134,6 +134,38 @@ if (cmd === "deposit") {
     "--data-hash", bytesToHex(i.dataHash)];
   if (i.withdrawalsRoot.length) args.push("--withdrawals-root", bytesToHex(i.withdrawalsRoot));
   tx(`submit WRONG batch ${i.batchIndex} (state root flipped) for the fraud drill`, args, "2500000");
+} else if (cmd === "fraud-drill") {
+  // One tx, two messages: a batch with a flipped state root, then our watchtower's fraud proof against it.
+  // Bundling guarantees our challenge is the one the chain judges (other testnet watchtowers react within a block).
+  const plan = await planQledgerBatch(rest, { chainId: CHAIN_ID, rollupId: ROLLUP, submitter: OPERATOR, ledger: ledgerFrom(s.ledger) });
+  const i = plan.input, wrong = Uint8Array.from(i.stateRoot); wrong[0] ^= 0xff;
+  const inbox = await rest.getInbox(ROLLUP);
+  const { proof } = buildQledgerFraudProof({ chainId: CHAIN_ID, rollupId: ROLLUP }, ledgerFrom(s.ledger), inbox.consumedAcc, plan.entries);
+  const Q = process.env.QORECHAIND || join(process.env.HOME, "qorechain/qorechaind");
+  const NET = ["--chain-id", CHAIN_ID, "--node", "https://rpc-testnet.qore.host:443"];
+  const gen = (args) => JSON.parse(execFileSync(Q, [...args, "--from", "operator", ...NET, "--generate-only"], { encoding: "utf8" }));
+  const batchArgs = ["tx", "rdk", "submit-batch", ROLLUP, String(i.batchIndex), bytesToHex(wrong), "--prev-state-root", bytesToHex(i.prevStateRoot),
+    "--tx-count", String(i.txCount), "--inbox-end", String(i.inboxEnd), "--data-hash", bytesToHex(i.dataHash)];
+  if (i.withdrawalsRoot.length) batchArgs.push("--withdrawals-root", bytesToHex(i.withdrawalsRoot));
+  const t = gen(batchArgs);
+  t.body.messages.push(...gen(["tx", "rdk", "challenge-batch", ROLLUP, String(i.batchIndex), "--proof", bytesToHex(proof)]).body.messages);
+  t.auth_info.fee = { amount: [{ denom: "uqor", amount: "4000000" }], gas_limit: "4000000", payer: "", granter: "" };
+  const f = join(HERE, "fraud-drill.json"); writeFileSync(f, JSON.stringify(t));
+  const out = JSON.parse(execFileSync(Q, ["tx", "pqc", "cosign", f, "--from", "operator", "--pqc-key", "operator-pqc", ...NET, "-y", "-o", "json"], { encoding: "utf8" }));
+  if (out.code) throw new Error(out.raw_log);
+  for (let k = 0; k < 20; k++) {
+    const res = await fetch(`https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/${out.txhash}`);
+    if (res.ok) {
+      const r = (await res.json()).tx_response;
+      if (r.code) throw new Error(r.raw_log);
+      const up = r.events.find((e) => e.type === "rdk_fraud_upheld");
+      const at = up ? Object.fromEntries(up.attributes.map((a) => [a.key, a.value])) : {};
+      appendFileSync(join(ROOT, "chain/txlog.tsv"), `${new Date().toISOString()}\tfraud drill: wrong batch ${i.batchIndex} + our watchtower's ${proof.length} B fraud proof in one tx (fraud upheld, challenger ${at.challenger})\t${out.txhash}\n`);
+      console.log(`fraud drill batch ${i.batchIndex}: ${out.txhash}`, at);
+      break;
+    }
+    await new Promise((ok) => setTimeout(ok, 2000));
+  }
 } else if (cmd === "watchtower") {
   // Re-execute every batch from the chain's own inbox data; challenge any wrong root with a fraud proof.
   // usage: watchtower [--challenge] [--follow]

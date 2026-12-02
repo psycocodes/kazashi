@@ -20,7 +20,7 @@ Built for the QoreChain "Build Before Q-Day" hackathon, Protocol Builders track.
 | ✅ ML-DSA-signed batches | **Release packs (Sigpack).** One ML-DSA-87 signature (FIPS 204, 4,627 B) covers the Merkle root of every entry in the pack. Each pack is one `MsgPostRollupData` on `kazashi-1`, and the CLI records a pack only after the chain's commitment equals its SHA-256. | PROOF.md §2 |
 | ✅ Withdrawal | **A real qledger-v1 withdrawal:**<br>1. Deposit into the rollup.<br>2. Post an ML-DSA-44-signed L2 withdrawal.<br>3. Submit a batch with its withdrawals root.<br>4. After the 1 h challenge window, `execute-withdrawal` with the Merkle proof pays out.<br>5. A repeat of the same withdrawal is refused. | PROOF.md §1 |
 | ✅ Verified settlement receipt | **RDK settlement receipt, verified against live chain state.** Batch 2 of `kazashi-1` is anchored in x/multilayer with the rollup creator's ML-DSA-87 signature over the v2 anchor bytes. `node chain/rollup.mjs receipt 2` builds the receipt and verifies all 6 checks: rollupLayerBinding, batchStateRoot, anchorOnChain, creatorAuthority, pqcSignature, chainBinding. Each passes, and the result is `valid: true, mode: chain`. On top of that, the device verifies inclusion itself: an RFC 6962 inclusion proof in a checkpoint cosigned by 2 of 3 witnesses with ML-DSA-87, a consistency proof, and a 3,600 s settle time. | [`chain/receipt-2.json`](chain/receipt-2.json), PROOF.md §3 |
-| ✅ Watchtower | **Two layers.**<br>- `kazashi watch` re-verifies every pack signature, version sequence, checkpoint and cosignature, flags witness equivocation, and with `--chain` matches every pack against QoreChain's inbox commitments.<br>- `node chain/rollup.mjs watchtower --challenge` re-executes every rollup batch from the inbox data on chain. If a state root is wrong, it builds a qledger fraud proof and files `challenge-batch`. | PROOF.md §3 |
+| ✅ Watchtower | **Two layers.**<br>- `kazashi watch` re-verifies every pack signature, version sequence, checkpoint and cosignature, flags witness equivocation, and with `--chain` matches every pack against QoreChain's inbox commitments.<br>- `node chain/rollup.mjs watchtower --challenge` re-executes every rollup batch from the inbox data on chain and files a qledger fraud proof against a wrong state root.<br>**Live fraud drill:**<br>1. Batch 3 was submitted with a flipped root. An independent testnet watchtower got there first: it challenged within one block, the batch was rejected and our bond was slashed (1-of-N, live).<br>2. We re-ran the drill with our watchtower's 4,930 B fraud proof in the same transaction. The chain upheld it and named our address as the challenger. | PROOF.md §3 |
 | ✅ ML-KEM data protection | **Embargoed patch.** The fix is sealed with ML-KEM-1024 plus ChaCha20-Poly1305 to the device maker's key. The SHA-256 of the sealed blob is committed in the log before release. | PROOF.md §2 (embargo commit) |
 | ✅ Threat model | [`THREAT_MODEL.md`](THREAT_MODEL.md): 16 threats. Each checker threat is reproduced as an attack test. | `cargo test` |
 
@@ -46,6 +46,21 @@ Built for the QoreChain "Build Before Q-Day" hackathon, Protocol Builders track.
 - Observer automation for npm and Pixel feeds.
 - LMS signatures.
 - Attestors that rebuild packages from source.
+
+## Live demo results
+
+One device checked these files in order on the live log (`scripts/device-checks.sh`):
+
+| File | Verdict |
+|---|---|
+| kazashios-ota-1.1.bin | ACCEPTED as L2 |
+| kazashios-ota-1.0.bin | REFUSED: REVOKED (vendor revoked it on chain) |
+| kazashios-ota-1.1-tampered.bin | REFUSED: NOT_IN_LOG |
+| left-pad-1.3.0.tgz | ACCEPTED as L1 (two observers, before the sunset) |
+| left-pad-1.3.1-forged.tgz | REFUSED: CLASSICAL_AFTER_SUNSET (first seen after the sunset) |
+| fix-1.2.bin | ACCEPTED as L2 (the embargoed fix, released) |
+
+**Video:** _link to be added_
 
 ## How it works
 

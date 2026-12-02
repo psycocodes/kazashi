@@ -15,6 +15,8 @@ Cosmos-lane links open the chain's REST record. EVM hashes can be looked up on `
 | 18:51:00 | deposit 1000000uqor to L2 2776cfd452cc… | [`E6D9E9BA8835064C…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/E6D9E9BA8835064C9BC203CE657740766CF3F9B5397D1535C2FC32E74B5E18F5) |
 | 18:51:09 | post signed L2 withdrawal 300000uqor -> qor1kt6ftg3tetd7srnnu0xpshwtgmvuc06z8jzw9q | [`CF0C66E003313DDA…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/CF0C66E003313DDAD5ECB1653666F59DD9487F7BD845A9DC2C6ED6EB8ADE2FBE) |
 | 18:51:22 | submit batch 0 (inbox_end 2, 2 entries, 1 withdrawals) | [`782222E3E79EB0FF…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/782222E3E79EB0FFAFA8E96DBD3670E04F9D50FF5989D5D46B403504E05F31A9) |
+| 19:51:47 | execute withdrawal #0 of batch 0 (300000uqor) | [`B9B8C141FC2F8946…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/B9B8C141FC2F8946F9C7992DD9D37285E81F3E56A299024D5C65A78F22246190) |
+| 19:51:53 | REFUSED repeat execute withdrawal #0 of batch 0 (300000uqor): failed to execute message; message index: 0: withdrawal already executed | [`CAA492CD2B078ED9…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/CAA492CD2B078ED9A6255CD3F3C399628AD0D0FBAFA5EA3229B4F56EFEFC3B3C) |
 
 ## 2. ML-DSA-87 signed release packs, observations, ML-KEM embargo, sunset (posted to kazashi-1)
 
@@ -29,6 +31,7 @@ Cosmos-lane links open the chain's REST record. EVM hashes can be looked up on `
 | 19:16:03 | release by acme | [`6E42FD751E473E76…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/6E42FD751E473E763FDA2485B173B178FABE64F2F9D3812933087B17C34AA1C0) |
 | 19:16:09 | observed by obs-a | [`4C49BDEF43B75491…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/4C49BDEF43B75491D604CEED8D488DF127B59D21E78A1ADB1C98BDE92D108642) |
 | 19:16:18 | observed by obs-b | [`EDC16E09561E5276…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/EDC16E09561E5276E118C7E409C9EABDABB0EE8513AC4108C8DBFB426FE15240) |
+| 20:22:14 | revoke by acme | [`3CB9133386742394…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/3CB91333867423946F642474C160DAE67EC7739CAEAA96E28434F5FD55506F96) |
 
 ## 3. Watchtower: batches, fraud drill and challenge
 
@@ -36,6 +39,10 @@ Cosmos-lane links open the chain's REST record. EVM hashes can be looked up on `
 |---|---|---|
 | 19:03:51 | submit batch 1 (inbox_end 7, 5 entries, 0 withdrawals) | [`903318C3283722A9…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/903318C3283722A9F30850511DB9E52DE4331DD11B7224F155CAAE9A27C393A9) |
 | 19:21:45 | submit batch 2 (inbox_end 11, 4 entries, 0 withdrawals) | [`7955383F850AF382…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/7955383F850AF382EF18A2F4036372EB365420A70E4291331E5F3368D9305942) |
+| 20:22:30 | submit WRONG batch 3 (state root flipped) for the fraud drill | [`51284906F60B5C05…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/51284906F60B5C05AFF20B8C4CCE09E3773099BD90939D947C0D325540AF8DCC) |
+| 20:23:51 | fraud drill: wrong batch 3 + our watchtower's 4930 B fraud proof in one tx (fraud upheld, challenger qor1kt6ftg3tetd7srnnu0xpshwtgmvuc06z8jzw9q) | [`99A3189B434DBCDB…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/99A3189B434DBCDBF0BDB8C6A9D419152CC3BA07A74E370D1AEBBB8E037F1D0E) |
+| 20:23:57 | re-bond submitter 1000 QOR after the slash | [`1CB439462CB95B3E…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/1CB439462CB95B3E9DF013992369048FEA63FDF609E82669EB2B23C5D2FFABBA) |
+| 20:22:26 | fraud drill 1: wrong batch 3 rejected; fraud proof filed by an independent testnet watchtower (qor1v5np...), our bond slashed | [`F755624D2E3F18D1…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/F755624D2E3F18D1C54A6DC4BE697B1AAF5D7B25F1C2FA8C29DA313001362946) |
 
 ## 4. EVM: KazashiSwitch (Proof of Break, pot, witness slashing, manual sunset)
 

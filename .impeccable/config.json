@@ -32,6 +32,15 @@
         ],
         "createdAt": "2026-12-02T20:05:57.628Z",
         "reason": "false positive: flagged wrappers (hero, window, chrome, tablecard) hold children with their own padding (td 15px 18px, panes 24px 26px, chrome 0 16px); verified in browser screenshots"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "web/index.html"
+        ],
+        "createdAt": "2026-12-02T20:10:28.314Z",
+        "reason": "false positive: styles moved to web/style.css, which the single-file scan doesn't read; real scale is h1 up to 92px, h2 up to 38px, body 16px"
       }
     ]
   }

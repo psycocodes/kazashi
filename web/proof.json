@@ -114,6 +114,41 @@
    "time": "2026-12-02T19:21:45.035Z",
    "label": "submit batch 2 (inbox_end 11, 4 entries, 0 withdrawals)",
    "hash": "7955383F850AF382EF18A2F4036372EB365420A70E4291331E5F3368D9305942"
+  },
+  {
+   "time": "2026-12-02T19:51:47.519Z",
+   "label": "execute withdrawal #0 of batch 0 (300000uqor)",
+   "hash": "B9B8C141FC2F8946F9C7992DD9D37285E81F3E56A299024D5C65A78F22246190"
+  },
+  {
+   "time": "2026-12-02T19:51:53.635Z",
+   "label": "REFUSED repeat execute withdrawal #0 of batch 0 (300000uqor): failed to execute message; message index: 0: withdrawal already executed",
+   "hash": "CAA492CD2B078ED9A6255CD3F3C399628AD0D0FBAFA5EA3229B4F56EFEFC3B3C"
+  },
+  {
+   "time": "2026-12-02T20:22:14.079Z",
+   "label": "revoke by acme",
+   "hash": "3CB91333867423946F642474C160DAE67EC7739CAEAA96E28434F5FD55506F96"
+  },
+  {
+   "time": "2026-12-02T20:22:30.229Z",
+   "label": "submit WRONG batch 3 (state root flipped) for the fraud drill",
+   "hash": "51284906F60B5C05AFF20B8C4CCE09E3773099BD90939D947C0D325540AF8DCC"
+  },
+  {
+   "time": "2026-12-02T20:23:51.752Z",
+   "label": "fraud drill: wrong batch 3 + our watchtower's 4930 B fraud proof in one tx (fraud upheld, challenger qor1kt6ftg3tetd7srnnu0xpshwtgmvuc06z8jzw9q)",
+   "hash": "99A3189B434DBCDBF0BDB8C6A9D419152CC3BA07A74E370D1AEBBB8E037F1D0E"
+  },
+  {
+   "time": "2026-12-02T20:23:57.000Z",
+   "label": "re-bond submitter 1000 QOR after the slash",
+   "hash": "1CB439462CB95B3E9DF013992369048FEA63FDF609E82669EB2B23C5D2FFABBA"
+  },
+  {
+   "time": "2026-12-02T20:22:26.000Z",
+   "label": "fraud drill 1: wrong batch 3 rejected; fraud proof filed by an independent testnet watchtower (qor1v5np...), our bond slashed",
+   "hash": "F755624D2E3F18D1C54A6DC4BE697B1AAF5D7B25F1C2FA8C29DA313001362946"
   }
  ],
  "switch": {

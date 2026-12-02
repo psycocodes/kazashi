@@ -1,31 +1,31 @@
 {
   "alarms": [],
   "checkpoint": {
-    "body": "kazashi.qorechain/diana\n6\nbpNWxfntJf34qLfqQvbjQCZ5pW44LMNuLEUVq/Hw1bg=\n",
+    "body": "kazashi.qorechain/diana\n11\nUx4mBs1xM4EoIQKucxACQJeoKyM13c2hVpR2UmPqDKk=\n",
     "cosigs": [
       {
         "key": "601c1a6556da0f09",
         "name": "w0",
-        "time": 1796238200
+        "time": 1796243047
       },
       {
         "key": "f8fc0bfded0ca854",
         "name": "w1",
-        "time": 1796238200
+        "time": 1796243047
       }
     ],
-    "size": 6
+    "size": 11
   },
   "checks": [
     {
-      "digest": "a173f198a0fc8ef986b4a0765552f2bec4a2b785a852f70f900151515efa933d",
-      "file": "kazashios-ota-1.0.bin",
-      "result": "REFUSED: NOT_SETTLED"
-    },
-    {
       "digest": "819a95589dca7a6ce9d91aaef4a48d20c44cf5f45f391ada89a4ba7567554149",
       "file": "kazashios-ota-1.1.bin",
-      "result": "REFUSED: NOT_SETTLED"
+      "result": "ACCEPTED as L2: kazashios-ota 1.1"
+    },
+    {
+      "digest": "a173f198a0fc8ef986b4a0765552f2bec4a2b785a852f70f900151515efa933d",
+      "file": "kazashios-ota-1.0.bin",
+      "result": "REFUSED: REVOKED"
     },
     {
       "digest": "795f596cd2b2ab15d646ce22723b9afce38aedd71ede81b48387a30e85eecc34",
@@ -35,10 +35,20 @@
     {
       "digest": "a1179b4910bd8ecb054f20f9ba08bf39ae96e8beff3bbd19f609164a91a882aa",
       "file": "left-pad-1.3.0.tgz",
-      "result": "REFUSED: NOT_SETTLED"
+      "result": "ACCEPTED as L1: npm:left-pad 1.3.0"
+    },
+    {
+      "digest": "9db6a87b35f2fe9ca1265a29fec874fb046512c48e29c7f48ec02ff1b999f048",
+      "file": "left-pad-1.3.1-forged.tgz",
+      "result": "REFUSED: CLASSICAL_AFTER_SUNSET"
+    },
+    {
+      "digest": "7cdf8b60694b80cd369baba1d2010e1a8e852eb8f64a8831e995163332e6b7f8",
+      "file": "fix-1.2.bin",
+      "result": "ACCEPTED as L2: kazashios-ota 1.2"
     }
   ],
-  "generated": 1796238202,
+  "generated": 1796243052,
   "packs": [
     {
       "bytes": 4941,
@@ -154,12 +164,119 @@
       "signer": "acme",
       "time": 1796238195,
       "tx": "55BFD9B912612DFD60A182FD8D74BF1135AD8CFE0AF09BFE756DD0DB62723890"
+    },
+    {
+      "bytes": 4833,
+      "entries": [
+        {
+          "artifact": "sunset",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000",
+          "epoch": 0,
+          "index": 6,
+          "kind": "Sunset",
+          "leaf": "3898ae900673dd9384225e50c688cd185a4ba9d1892b36894e9f5645935f3512",
+          "seq": 0,
+          "version": ""
+        }
+      ],
+      "height": 11163168,
+      "inbox_seq": 8,
+      "root": "3898ae900673dd9384225e50c688cd185a4ba9d1892b36894e9f5645935f3512",
+      "signer": "switch",
+      "time": 1796238940,
+      "tx": "A24EBA35957637E7C502272E952314CBA25D93EA52B05ACC6312E947544E1454"
+    },
+    {
+      "bytes": 4810,
+      "entries": [
+        {
+          "artifact": "kazashios-ota",
+          "digest": "7cdf8b60694b80cd369baba1d2010e1a8e852eb8f64a8831e995163332e6b7f8",
+          "epoch": 0,
+          "index": 7,
+          "kind": "Release",
+          "leaf": "fc04e5a93dcc603dbc85489a80243c60b9670709638871a22d1b1f9788da312a",
+          "seq": 3,
+          "version": "1.2"
+        }
+      ],
+      "height": 11163180,
+      "inbox_seq": 9,
+      "root": "fc04e5a93dcc603dbc85489a80243c60b9670709638871a22d1b1f9788da312a",
+      "signer": "acme",
+      "time": 1796238958,
+      "tx": "6E42FD751E473E763FDA2485B173B178FABE64F2F9D3812933087B17C34AA1C0"
+    },
+    {
+      "bytes": 4857,
+      "entries": [
+        {
+          "artifact": "npm:left-pad",
+          "digest": "9db6a87b35f2fe9ca1265a29fec874fb046512c48e29c7f48ec02ff1b999f048",
+          "epoch": 0,
+          "index": 8,
+          "kind": "Observed",
+          "leaf": "60d052d85bea49e25a741a97907786dc23049e0179e84b5fc01a1b70cc2fa96b",
+          "seq": 0,
+          "version": "1.3.1"
+        }
+      ],
+      "height": 11163186,
+      "inbox_seq": 10,
+      "root": "60d052d85bea49e25a741a97907786dc23049e0179e84b5fc01a1b70cc2fa96b",
+      "signer": "obs-a",
+      "time": 1796238966,
+      "tx": "4C49BDEF43B75491D604CEED8D488DF127B59D21E78A1ADB1C98BDE92D108642"
+    },
+    {
+      "bytes": 4857,
+      "entries": [
+        {
+          "artifact": "npm:left-pad",
+          "digest": "9db6a87b35f2fe9ca1265a29fec874fb046512c48e29c7f48ec02ff1b999f048",
+          "epoch": 0,
+          "index": 9,
+          "kind": "Observed",
+          "leaf": "f05f53db45bd502871a0a7ed32ea6f4e9a2bc265cb46c42df8e5d8d61a88417c",
+          "seq": 0,
+          "version": "1.3.1"
+        }
+      ],
+      "height": 11163191,
+      "inbox_seq": 11,
+      "root": "f05f53db45bd502871a0a7ed32ea6f4e9a2bc265cb46c42df8e5d8d61a88417c",
+      "signer": "obs-b",
+      "time": 1796238974,
+      "tx": "EDC16E09561E5276E118C7E409C9EABDABB0EE8513AC4108C8DBFB426FE15240"
+    },
+    {
+      "bytes": 4833,
+      "entries": [
+        {
+          "artifact": "revoke",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000",
+          "epoch": 0,
+          "index": 10,
+          "kind": "Revoke",
+          "leaf": "95b42ae41a598e597ede0cac822a28280f0a1f66b300cffed93ca528ea43efd8",
+          "seq": 0,
+          "version": ""
+        }
+      ],
+      "height": 11165892,
+      "inbox_seq": 12,
+      "root": "95b42ae41a598e597ede0cac822a28280f0a1f66b300cffed93ca528ea43efd8",
+      "signer": "acme",
+      "time": 1796242931,
+      "tx": "3CB91333867423946F642474C160DAE67EC7739CAEAA96E28434F5FD55506F96"
     }
   ],
-  "revoked": [],
+  "revoked": [
+    "c15f9bd35d5899a13bd9c1c0b37a6228a4cb3d77389a9f80a7d5acc09bf2fdb0"
+  ],
   "rollup": "kazashi-1",
-  "sunset_index": null,
-  "tree_root": "6e9356c5f9ed25fdf8a8b7ea42f6e3402679a56e382cc36e2c4515abf1f0d5b8",
+  "sunset_index": 6,
+  "tree_root": "531e2606cd713381282102ae7310024097a82b2335ddcda15694765263ea0ca9",
   "witnesses": [
     {
       "key": "601c1a6556da0f09",
