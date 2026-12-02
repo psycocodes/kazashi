@@ -19,7 +19,7 @@ Built for the QoreChain "Build Before Q-Day" hackathon, Protocol Builders track.
 |---|---|---|
 | ✅ ML-DSA-signed batches | **Release packs (Sigpack).** One ML-DSA-87 signature (FIPS 204, 4,627 B) covers the Merkle root of every entry in the pack. Each pack is one `MsgPostRollupData` on `kazashi-1`, and the CLI records a pack only after the chain's commitment equals its SHA-256. | PROOF.md §2 |
 | ✅ Withdrawal | **A real qledger-v1 withdrawal:**<br>1. Deposit into the rollup.<br>2. Post an ML-DSA-44-signed L2 withdrawal.<br>3. Submit a batch with its withdrawals root.<br>4. After the 1 h challenge window, `execute-withdrawal` with the Merkle proof pays out.<br>5. A repeat of the same withdrawal is refused. | PROOF.md §1 |
-| ✅ Verified settlement receipt | **The device verifies inclusion itself.** It checks the RFC 6962 inclusion proof against a checkpoint cosigned by 2 of 3 witnesses with ML-DSA-87, plus a consistency proof and a 3,600 s settle time. Rollup batches are verified by re-execution from chain data (`watchtower`). | `kazashi check`, `rollup.mjs watchtower` |
+| ✅ Verified settlement receipt | **RDK settlement receipt, verified against live chain state.** Batch 2 of `kazashi-1` is anchored in x/multilayer with the rollup creator's ML-DSA-87 signature over the v2 anchor bytes. `node chain/rollup.mjs receipt 2` builds the receipt and verifies all 6 checks: rollupLayerBinding, batchStateRoot, anchorOnChain, creatorAuthority, pqcSignature, chainBinding. Each passes, and the result is `valid: true, mode: chain`. On top of that, the device verifies inclusion itself: an RFC 6962 inclusion proof in a checkpoint cosigned by 2 of 3 witnesses with ML-DSA-87, a consistency proof, and a 3,600 s settle time. | [`chain/receipt-2.json`](chain/receipt-2.json), PROOF.md §3 |
 | ✅ Watchtower | **Two layers.**<br>- `kazashi watch` re-verifies every pack signature, version sequence, checkpoint and cosignature, flags witness equivocation, and with `--chain` matches every pack against QoreChain's inbox commitments.<br>- `node chain/rollup.mjs watchtower --challenge` re-executes every rollup batch from the inbox data on chain. If a state root is wrong, it builds a qledger fraud proof and files `challenge-batch`. | PROOF.md §3 |
 | ✅ ML-KEM data protection | **Embargoed patch.** The fix is sealed with ML-KEM-1024 plus ChaCha20-Poly1305 to the device maker's key. The SHA-256 of the sealed blob is committed in the log before release. | PROOF.md §2 (embargo commit) |
 | ✅ Threat model | [`THREAT_MODEL.md`](THREAT_MODEL.md): 16 threats. Each checker threat is reproduced as an attack test. | `cargo test` |
@@ -125,7 +125,8 @@ Rollup flow (live):
 ```sh
 node chain/rollup.mjs deposit 1000000       # credit an L2 account
 node chain/rollup.mjs withdraw-post 300000  # signed L2 withdrawal back to L1
-node chain/rollup.mjs batch                 # plan + submit the next batch
+node chain/rollup.mjs batch [--anchor]      # plan + submit the next batch (anchor: creator's ML-DSA-87 signs it)
+node chain/rollup.mjs receipt 2             # RDK settlement receipt, 6 checks against live chain state
 node chain/rollup.mjs execute 0 0           # after the 1 h window: pay withdrawal (run twice: refused)
 node chain/rollup.mjs bad-batch             # fraud drill: wrong state root
 node chain/rollup.mjs watchtower --challenge
