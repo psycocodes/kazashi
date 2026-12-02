@@ -2,7 +2,7 @@
 use crate::format::{Checkpoint, Cosig, Entry, Kind};
 use crate::merkle::{self, Hash};
 use crate::pq;
-use alloc::{string::String, vec::Vec};
+use alloc::{collections::BTreeMap, string::String, vec::Vec};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
@@ -83,7 +83,20 @@ impl Policy {
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct DeviceState {
     pub checkpoint: Option<Checkpoint>,
-    pub min_version_seq: u64,
+    /// Anti-rollback floor per artifact name.
+    pub min_versions: BTreeMap<String, u64>,
+}
+
+impl DeviceState {
+    pub fn min_version(&self, artifact: &str) -> u64 {
+        self.min_versions.get(artifact).copied().unwrap_or(0)
+    }
+    /// Remember an installed entry: its checkpoint and its version as the new floor.
+    pub fn installed(&mut self, ev: &Evidence) {
+        self.checkpoint = Some(ev.checkpoint.clone());
+        let m = self.min_versions.entry(ev.entry.artifact.clone()).or_insert(0);
+        *m = (*m).max(ev.entry.version_seq);
+    }
 }
 
 /// Facts the device learns by reading the whole log (a watcher-style client).
@@ -159,7 +172,7 @@ pub fn check(
         return Err(REVOKED);
     }
     // 8
-    if e.version_seq < state.min_version_seq || e.version_seq < e.min_version_seq {
+    if e.version_seq < state.min_version(&e.artifact) || e.version_seq < e.min_version_seq {
         return Err(ROLLBACK);
     }
     // 9: after sunset, an L1 artifact needs k observers from different operators, all before the sunset

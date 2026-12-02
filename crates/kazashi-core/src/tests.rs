@@ -120,12 +120,12 @@ fn stale_or_forked_checkpoint() {
     let mut ahead = log.clone();
     post(&mut ahead, &VENDOR, vec![entry(&VENDOR, Kind::Release, b"fw-v3", 3, 0)], 0);
     // device already saw a bigger tree: rollback to an older checkpoint is refused
-    let st = DeviceState { checkpoint: Some(ahead.checkpoint()), min_version_seq: 0 };
+    let st = DeviceState { checkpoint: Some(ahead.checkpoint()), ..Default::default() };
     assert_eq!(run(&log, b"fw-v2", &st), Err(Refusal::STALE_OR_FORKED));
     // device saw a same-size tree with a different root: a fork
     let mut fork = log.checkpoint();
     fork.root[0] ^= 1;
-    let st = DeviceState { checkpoint: Some(fork), min_version_seq: 0 };
+    let st = DeviceState { checkpoint: Some(fork), ..Default::default() };
     assert_eq!(run(&log, b"fw-v2", &st), Err(Refusal::STALE_OR_FORKED));
     // and an honest older checkpoint extends fine
     let mut small = Log { rollup_id: R.into(), ..Default::default() };
@@ -133,7 +133,7 @@ fn stale_or_forked_checkpoint() {
     let mut grown = small.clone();
     post(&mut grown, &VENDOR, vec![entry(&VENDOR, Kind::Release, b"fw-v3", 3, 0)], 0);
     cosign(&mut grown, &[1, 2]);
-    let st = DeviceState { checkpoint: Some(small.checkpoint()), min_version_seq: 0 };
+    let st = DeviceState { checkpoint: Some(small.checkpoint()), ..Default::default() };
     assert_eq!(run(&grown, b"fw-v3", &st), Ok(Level::L2));
 }
 
@@ -166,7 +166,7 @@ fn revoked_entry_and_key_epoch() {
 
 #[test]
 fn rollback_to_old_vulnerable_version() {
-    let st = DeviceState { checkpoint: None, min_version_seq: 2 };
+    let st = DeviceState { checkpoint: None, min_versions: [("kazashios-ota".into(), 2)].into() };
     assert_eq!(run(&base(), b"fw-v1", &st), Err(Refusal::ROLLBACK));
     assert_eq!(run(&base(), b"fw-v2", &st), Ok(Level::L2));
 }

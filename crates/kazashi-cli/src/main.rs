@@ -305,8 +305,7 @@ fn main() -> Result<()> {
                 Ok(level) => {
                     println!("ACCEPTED {} as {level:?}: {} {} (seq {}), log #{} in tree {}, tx {}", file.display(), ev.entry.artifact, ev.entry.version, ev.entry.version_seq, ev.log_index, ev.checkpoint.size, ev.tx);
                     if !dry {
-                        dev.checkpoint = Some(ev.checkpoint.clone());
-                        dev.min_version_seq = dev.min_version_seq.max(ev.entry.version_seq);
+                        dev.installed(&ev);
                         write_json(&dev_path, &dev)?;
                     }
                 }
@@ -380,16 +379,20 @@ fn main() -> Result<()> {
                 })
                 .collect();
             let facts = log.facts(&policy);
-            let dev = DeviceState::default();
+            // One fresh device checks the files in the given order; its state carries forward.
+            let mut dev = DeviceState::default();
             let checks: Vec<_> = files
                 .iter()
                 .map(|f| -> Result<_> {
                     let art = std::fs::read(f)?;
                     let d: [u8; 32] = Sha256::digest(&art).into();
-                    let r = match log.evidence(&d, None) {
+                    let r = match log.evidence(&d, dev.checkpoint.as_ref().map(|c| c.size)) {
                         None => "REFUSED: NOT_IN_LOG (Level 0)".to_string(),
                         Some(ev) => match check(&art, &ev, &policy, &dev, &facts, now()) {
-                            Ok(l) => format!("ACCEPTED as {l:?}"),
+                            Ok(l) => {
+                                dev.installed(&ev);
+                                format!("ACCEPTED as {l:?}: {} {}", ev.entry.artifact, ev.entry.version)
+                            }
                             Err(r) => format!("REFUSED: {r:?}"),
                         },
                     };
