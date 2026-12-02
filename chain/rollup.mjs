@@ -5,6 +5,7 @@ import {
   RestClient, QledgerLedger, planQledgerBatch, qledgerKeypairFromSeed, signQledgerTx,
   encodeQledgerTx, qledgerWithdrawalProof, bytesToHex, hexToBytes, fetchQledgerEntries,
   buildQledgerFraudProof, executeQledger, qledgerAccumulate, EMPTY_INBOX_ACC,
+  createRdkClient, buildSettlementReceipt, verifySettlementReceipt,
 } from "@qorechain/rdk";
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync, existsSync, appendFileSync } from "node:fs";
@@ -79,6 +80,15 @@ if (cmd === "deposit") {
     "--prev-state-root", bytesToHex(i.prevStateRoot), "--tx-count", String(i.txCount), "--inbox-end", String(i.inboxEnd),
     "--data-hash", bytesToHex(i.dataHash)];
   if (i.withdrawalsRoot.length) args.push("--withdrawals-root", bytesToHex(i.withdrawalsRoot));
+  if (process.argv.includes("--anchor")) {
+    // Anchor the batch in x/multilayer: the creator's ML-DSA-87 key signs the v2 anchor bytes.
+    const Q = process.env.QORECHAIND || join(process.env.HOME, "qorechain/qorechaind");
+    const bytes = execFileSync(Q, ["q", "rdk", "anchor-sign-bytes", ROLLUP, String(i.batchIndex), bytesToHex(i.stateRoot),
+      "--chain-id", CHAIN_ID, "--tx-count", String(i.txCount)], { encoding: "utf8" }).trim().split(/\s+/).pop();
+    const sig = execFileSync(join(ROOT, "target/release/kazashi"), ["sign-qorechaind",
+      join(process.env.HOME, ".qorechaind/pqc/operator-pqc.dilithium"), bytes], { encoding: "utf8" }).trim();
+    args.push("--anchor-signature", sig);
+  }
   const hash = tx(`submit batch ${i.batchIndex} (inbox_end ${i.inboxEnd}, ${plan.entries.length} entries, ${plan.result.withdrawals.length} withdrawals)`, args, "2500000");
   s.ledger = plan.ledger.accounts().map((a) => ({ id: bytesToHex(a.id), balance: a.balance, nonce: a.nonce }));
   s.batches.push({ index: i.batchIndex, hash, inboxEnd: i.inboxEnd, withdrawals: plan.result.withdrawals });
@@ -95,6 +105,13 @@ if (cmd === "deposit") {
   const args = ["tx", "rdk", "execute-withdrawal", ROLLUP, String(b.index), String(w.index), w.recipient, "uqor", String(w.amount)];
   if (proof) args.push("--proof", proof);
   tx(`execute withdrawal #${w.index} of batch ${b.index} (${w.amount}uqor)`, args);
+} else if (cmd === "receipt") {
+  // RDK settlement receipt for an anchored batch, verified against live chain state (6 checks).
+  const client = createRdkClient({ network: "testnet" });
+  const r = await buildSettlementReceipt(client, ROLLUP, Number(process.argv[3] || 0));
+  const v = await verifySettlementReceipt(r, { client });
+  writeFileSync(join(HERE, `receipt-${r.batchIndex}.json`), JSON.stringify({ receipt: r, verification: v }, null, 1));
+  console.log(JSON.stringify({ batch: r.batchIndex, stateRoot: r.stateRoot, anchoredAt: r.anchoredAt, valid: v.valid, mode: v.mode, checks: v.checks }, null, 1));
 } else if (cmd === "bad-batch") {
   // Fraud drill: submit the next batch with a wrong state root, so the watchtower has something to catch.
   const plan = await planQledgerBatch(rest, { chainId: CHAIN_ID, rollupId: ROLLUP, submitter: OPERATOR, ledger: ledgerFrom(s.ledger) });

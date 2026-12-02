@@ -56,6 +56,8 @@ enum Cmd {
     Pubkey { name: String },
     /// ML-DSA-87-sign hex bytes with a key (pure, empty context: what pqcVerify checks).
     Sign { #[arg(long)] key: String, msg_hex: String },
+    /// Sign hex bytes with a qorechaind PQC key file (expanded ML-DSA-87 secret key, hex), e.g. a rollup anchor.
+    SignQorechaind { keyfile: PathBuf, msg_hex: String },
     /// Write web/data.json for the website.
     ExportWeb { #[arg(long, default_value = "web/data.json")] out: PathBuf, files: Vec<PathBuf> },
 }
@@ -347,6 +349,15 @@ fn main() -> Result<()> {
         }
         Cmd::Pubkey { name } => println!("{}", hex::encode(pq::public_key(&ml_seed(&name)?))),
         Cmd::Sign { key, msg_hex } => println!("{}", hex::encode(pq::sign(&ml_seed(&key)?, &hex::decode(msg_hex)?))),
+        Cmd::SignQorechaind { keyfile, msg_hex } => {
+            use ml_dsa::{signature::Signer, ExpandedSigningKey, ExpandedSigningKeyBytes, MlDsa87, Signature};
+            let sk = hex::decode(std::fs::read_to_string(&keyfile)?.trim())?;
+            let enc = ExpandedSigningKeyBytes::<MlDsa87>::try_from(&sk[..]).map_err(|_| anyhow::anyhow!("not a 4896 B ML-DSA-87 key"))?;
+            #[allow(deprecated)] // qorechaind stores only the expanded key, not the seed
+            let key = ExpandedSigningKey::<MlDsa87>::from_expanded(&enc);
+            let sig: Signature<MlDsa87> = key.sign(&hex::decode(msg_hex)?);
+            println!("{}", hex::encode(sig.encode()));
+        }
         Cmd::ExportWeb { out, files } => {
             let (log, policy) = (load_log()?, load_policy()?);
             let names: Vec<&Named> = policy.vendors.iter().chain(&policy.observers).chain(&policy.switch_keys).collect();
