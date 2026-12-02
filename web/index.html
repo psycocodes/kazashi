@@ -187,6 +187,52 @@ td.v.ok{color:var(--ok)} td.v.bad{color:var(--bad)} td.v.wait{color:var(--wait)}
 .final h2{font:500 clamp(34px,5vw,64px)/1.05 var(--display);letter-spacing:-.035em;margin:0 auto;max-width:16ch}
 footer{border-top:1px solid var(--rule);padding:36px 0 56px;color:var(--muted);font-size:13.5px}
 footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+
+/* ---- square, line-based system: one framed column, hairline cells, crosshairs at intersections ---- */
+:root{--gut:28px}
+@media (max-width:640px){:root{--gut:16px}}
+.btn,.btn.lg,.pill,.pill b,.card,.window,.features,.ledger,.tablecard,.checks6,.drop,.feat .ic,.kind,.glyph span{border-radius:0}
+.wrap{border-left:1px solid var(--rule);border-right:1px solid var(--rule);padding-left:var(--gut);padding-right:var(--gut)}
+.bar .wrap{border-color:var(--rule)}
+section.block,.final,.strip,.hero{border-bottom:1px solid var(--rule)}
+section.block{padding:0}
+section.block > .wrap{padding-top:96px;padding-bottom:96px;position:relative}
+@media (max-width:640px){section.block > .wrap{padding-top:64px;padding-bottom:64px}}
+/* crosshairs where the section rule meets the rails */
+section.block > .wrap::before,section.block > .wrap::after,.final > .wrap::before,.final > .wrap::after,.strip > .wrap::before,.strip > .wrap::after{
+  content:"";position:absolute;top:-6px;width:11px;height:11px;pointer-events:none;
+  background:linear-gradient(var(--muted),var(--muted)) center/1px 100% no-repeat,linear-gradient(var(--muted),var(--muted)) center/100% 1px no-repeat}
+section.block > .wrap::before,.final > .wrap::before,.strip > .wrap::before{left:-6px}
+section.block > .wrap::after,.final > .wrap::after,.strip > .wrap::after{right:-6px}
+.final > .wrap,.strip > .wrap{position:relative}
+/* grids run edge to edge between the rails */
+.features,.ledger,.tablecard,.checks6,.stage,.split{margin-left:calc(-1 * var(--gut));margin-right:calc(-1 * var(--gut));border-left:0;border-right:0}
+.ledger,.tablecard,.checks6,.features{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.stage,.split{gap:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.stage > .card,.split > .card{border:0;border-radius:0}
+.stage > .card + .card,.split > .card + .card{border-left:1px solid var(--rule)}
+@media (max-width:900px){.stage > .card + .card,.split > .card + .card{border-left:0;border-top:1px solid var(--rule)}}
+section.block > .wrap > :last-child{margin-bottom:-96px}
+@media (max-width:640px){section.block > .wrap > :last-child{margin-bottom:-64px}}
+section.block > .wrap > .card:last-child{margin-left:calc(-1 * var(--gut));margin-right:calc(-1 * var(--gut));border-left:0;border-right:0;border-bottom:0}
+#proof .card{margin-left:calc(-1 * var(--gut));margin-right:calc(-1 * var(--gut));border-left:0;border-right:0;margin-bottom:0!important}
+#proof .checks6{margin-bottom:0;border-bottom:0}
+.head{margin-bottom:64px}
+.kicker{font:500 12.5px var(--mono);color:var(--violet)}
+.kicker::before{content:"[ ";color:var(--muted)} .kicker::after{content:" ]";color:var(--muted)}
+.ledger li{padding-left:var(--gut);padding-right:var(--gut)}
+th:first-child,td:first-child{padding-left:var(--gut)}
+.features .feat{padding:32px var(--gut)}
+/* hero: square window flush with the rails, lattice clipped to the column */
+.hero{padding-top:0}
+.hero > .wrap{padding-top:104px;overflow:hidden}
+#lattice{left:50%;transform:translateX(-50%);width:min(1180px,100%);right:auto}
+.window{margin-left:calc(-1 * var(--gut));margin-right:calc(-1 * var(--gut));max-width:none;border-left:0;border-right:0}
+.window::before{display:none}
+.chrome i{border-radius:0;width:9px;height:9px}
+.pill{padding-left:0;height:32px;gap:12px}
+.pill b{height:100%;display:flex;align-items:center;padding:0 10px}
+.strip .wrap{padding-top:22px;padding-bottom:22px;justify-content:space-around}
 </style>
 </head>
 <body>
