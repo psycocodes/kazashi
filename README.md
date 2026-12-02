@@ -44,7 +44,6 @@ Built for the QoreChain "Build Before Q-Day" hackathon, Protocol Builders track.
 
 **Roadmap (not built, so not claimed):**
 - In-browser WASM checker.
-- no_std checker clip in QEMU.
 - Observer automation for npm and Pixel feeds.
 - LMS signatures.
 - Attestors that rebuild packages from source.
@@ -111,6 +110,19 @@ One device checked these files in order on the live log (`scripts/device-checks.
 - `scripts/qtx.sh`: hybrid-signs any `qorechaind` transaction (`--generate-only`, then `tx pqc cosign`) and waits for inclusion.
 - `contracts/KazashiSwitch.sol` and `chain/switch.mjs`: the Q-Day switch, the pot and the witness bond on the QoreChain EVM, compiled with solc 0.8.28 and deployed with ethers.
 - `web/`: static site. `index.html` is the landing page; `explorer.html` has the file check, the log, device verdicts, the Q-Day simulation, witnesses and every transaction. Both pages share `style.css` and `app.js` and read `data.json`, `qday.json` and `proof.json`.
+
+## On a chip
+
+`./scripts/qemu.sh` builds the unchanged checker for a Cortex-M3 (`thumbv7m-none-eabi`) and runs it in QEMU (`mps2-an385`). Real output:
+
+```
+kazashi-mcu: firmware 1.1 -> ACCEPTED L2   (~57049800 instructions)
+kazashi-mcu: tampered -> REFUSED DIGEST_MISMATCH   (~2880 instructions)
+kazashi-mcu: forged signature -> REFUSED BAD_SIGNATURE   (~18886360 instructions)
+kazashi-mcu: peak heap 106244 B of 262144 B, peak stack 192724 B
+```
+
+The checker needs about 50 KB of flash and about 300 KB of RAM at peak, so it fits STM32F7/H7 or nRF5340-class parts. Instruction counts come from QEMU's `-icount` mode; they are not hardware cycle counts. Details: [`crates/kazashi-mcu/README.md`](crates/kazashi-mcu/README.md).
 
 ## Specs
 

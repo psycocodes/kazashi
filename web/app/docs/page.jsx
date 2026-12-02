@@ -145,6 +145,15 @@ match check(&image, &evidence, &policy, &state, &facts, now) {
               ].map(([c, r], i) => <tr key={r}><td className="mono muted">{i + 1}</td><td>{c}</td><td className="mono">{r}</td></tr>)}
             </tbody></table></div>
 
+            <h3>Run it on a chip</h3>
+            <p>The same checker, unchanged, runs bare-metal on a Cortex-M3 emulated in QEMU. One command builds the firmware and runs three cases:</p>
+            <Code>{`./scripts/qemu.sh
+kazashi-mcu: firmware 1.1 -> ACCEPTED L2   (~57049800 instructions)
+kazashi-mcu: tampered -> REFUSED DIGEST_MISMATCH   (~2880 instructions)
+kazashi-mcu: forged signature -> REFUSED BAD_SIGNATURE   (~18886360 instructions)
+kazashi-mcu: peak heap 106244 B of 262144 B, peak stack 192724 B`}</Code>
+            <p className="muted">About 50 KB of flash and 300 KB of RAM at peak, so STM32F7/H7 or nRF5340-class parts. Instruction counts come from QEMU's -icount mode, not hardware cycles. Needs <code>qemu-system-arm</code>; the script installs its own Rust toolchain under ~/.local/share/kazashi-mcu.</p>
+
             <h2 id="observers">For registries and observers: protect what ships today</h2>
             <p>
               Most vendors won't adopt anything before Q-Day. Observers close that gap: they verify today's classical signature on a release, then

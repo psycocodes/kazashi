@@ -13,7 +13,7 @@ const USES = [
 
 const AUDIENCE = [
   ["Vendors", "Sign every build in CI with one command. One signature covers a whole pack of releases.", "kazashi release --key acme fw 2.4 7 out/fw.bin", "/docs#vendors"],
-  ["Device makers", "Call one function before installing. It returns install or a refusal code, and it runs on small chips too.", "kazashi check firmware.bin", "/docs#devices"],
+  ["Device makers", "Call one function before installing. It returns install or a refusal code, and the same code runs bare-metal on a Cortex-M chip.", "kazashi check firmware.bin", "/docs#devices"],
   ["Registries and observers", "Record what already ships today, signed classically, so it stays trusted after Q-Day.", "kazashi observe --key obs --source npm npm:left-pad 1.3.0 pkg.tgz", "/docs#observers"],
   ["Witnesses and watchers", "Cosign checkpoints with a bond, or watch for free. One honest watcher is enough.", "kazashi watch --chain", "/docs#watchers"],
 ];
