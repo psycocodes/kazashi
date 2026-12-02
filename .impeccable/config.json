@@ -23,6 +23,15 @@
         ],
         "createdAt": "2026-12-02T20:03:39.152Z",
         "reason": "user asked to highlight the headline word (Q-Day) in this session"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "web/index.html"
+        ],
+        "createdAt": "2026-12-02T20:05:57.628Z",
+        "reason": "false positive: flagged wrappers (hero, window, chrome, tablecard) hold children with their own padding (td 15px 18px, panes 24px 26px, chrome 0 16px); verified in browser screenshots"
       }
     ]
   }

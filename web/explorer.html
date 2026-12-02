@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kazashi explorer</title>
+<meta name="description" content="A post-quantum public record of software releases on QoreChain. Devices install only what everyone can see in the log.">
+<meta name="theme-color" content="#06070A">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect width=%2224%22 height=%2224%22 rx=%226%22 fill=%22%2306070A%22/%3E%3Cg fill=%22%23E9EAF0%22%3E%3Ccircle cx=%226%22 cy=%226%22 r=%221.6%22/%3E%3Ccircle cx=%2212%22 cy=%226%22 r=%221.6%22/%3E%3Ccircle cx=%226%22 cy=%2212%22 r=%221.6%22/%3E%3Ccircle cx=%2218%22 cy=%2212%22 r=%221.6%22/%3E%3Ccircle cx=%226%22 cy=%2218%22 r=%221.6%22/%3E%3Ccircle cx=%2212%22 cy=%2218%22 r=%221.6%22/%3E%3C/g%3E%3Cpath d=%22M12 12L18 6M12 12L18 18%22 stroke=%22%23A78BFA%22 stroke-width=%222.2%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%222.2%22 fill=%22%23A78BFA%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600&family=Funnel+Sans:wght@400;500&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Kazashi, back to top">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <g fill="currentColor"><circle cx="6" cy="6" r="1.6"/><circle cx="12" cy="6" r="1.6"/><circle cx="6" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/><circle cx="6" cy="18" r="1.6"/><circle cx="12" cy="18" r="1.6"/></g>
+        <path d="M12 12L18 6M12 12L18 18" stroke="var(--violet)" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="2.2" fill="var(--violet)"/>
+      </svg>
+      Kazashi
+    </a>
+    <nav aria-label="Pages"><a href="#check">Check</a><a href="#log">Log</a><a href="#devices">Devices</a><a href="#qday">Q-Day</a><a href="#proof">On chain</a></nav>
+    <div class="right"><a class="btn ghost" href="index.html">Home</a><a class="btn primary" href="#check">Check a file</a></div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="page-head" style="border-bottom:1px solid var(--rule)">
+    <div class="wrap">
+      <p class="kicker">Explorer</p>
+      <h1>The live log on QoreChain testnet.</h1>
+      <p>Check a file, read every entry, see what devices decided, and open each transaction on chain.</p>
+    </div>
+  </section>
+
+  <section class="block" id="check">
+    <div class="wrap">
+      <div class="head">
+        <p class="kicker">Try it</p>
+        <h2>Is this file in the log?</h2>
+        <p>The file is fingerprinted in your browser and never uploaded. Its glyph is drawn from its SHA-256, so it matches a log entry only when the bytes match.</p>
+      </div>
+      <div class="stage">
+        <div class="card">
+          <p class="label"><i class="ph ph-fingerprint" aria-hidden="true"></i>Check a file</p>
+          <label class="drop" id="drop" tabindex="0">
+            <input type="file" id="file" hidden>
+            <div class="glyph empty" id="dropglyph" aria-hidden="true"></div>
+            <p><b>Drop a file or choose one</b>Firmware, an update, a package.</p>
+          </label>
+          <div class="verdict" id="verdict" aria-live="polite" hidden></div>
+        </div>
+        <div class="card">
+          <p class="label"><i class="ph ph-chart-bar" aria-hidden="true"></i>The log right now</p>
+          <div class="facts">
+            <div><strong id="f-entries">–</strong>entries</div>
+            <div><strong id="f-packs">–</strong>signed packs</div>
+            <div><strong id="f-wit">–</strong>witnesses</div>
+            <div><strong id="f-alarms">–</strong>alarms</div>
+          </div>
+          <p id="watch" style="margin:24px 0 0;font-size:14px"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="log">
+    <div class="wrap">
+      <div class="head">
+        <p class="kicker">The log</p>
+        <h2>Written once, in chain order.</h2>
+        <p>Every entry links to the QoreChain transaction that carried it.</p>
+      </div>
+      <ol class="ledger" id="ledger"></ol>
+    </div>
+  </section>
+
+  <section class="block" id="devices">
+    <div class="wrap">
+      <div class="head">
+        <p class="kicker">Devices</p>
+        <h2>What a device decided.</h2>
+        <p>One device checked these files in order against the live log. It remembers what it installed, so an older version that is still validly signed is turned away.</p>
+      </div>
+      <div class="tablecard"><table><thead><tr><th>File</th><th>Decision</th><th>Reason</th></tr></thead><tbody id="checks"></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="block" id="qday">
+    <div class="wrap">
+      <div class="head">
+        <p class="kicker">Q-Day</p>
+        <h2>After the switch, the past is the proof.</h2>
+        <p>The switch flips when someone signs for a key nobody holds, or when two of three switch holders sign with ML-DSA-87. From then on a classical signature counts only if independent observers recorded it before.</p>
+      </div>
+      <div class="split">
+        <div class="card">
+          <p class="label"><i class="ph ph-clock-countdown" aria-hidden="true"></i>A device after the switch</p>
+          <div style="overflow-x:auto"><table><tbody id="qchecks"><tr><td class="muted">Run scripts/qday-sim.sh to generate this.</td></tr></tbody></table></div>
+          <p class="note-sm">Same checker on a simulated local log, two hours after the switch.</p>
+        </div>
+        <div class="card">
+          <p class="label"><i class="ph ph-list-checks" aria-hidden="true"></i>The nine checks, in order</p>
+          <ol class="rules">
+            <li>The file's fingerprint matches the entry.<code>DIGEST_MISMATCH</code></li>
+            <li>Signed with ML-DSA-87 by a trusted key.<code>BAD_SIGNATURE</code></li>
+            <li>The entry is inside the checkpoint.<code>NOT_IN_LOG</code></li>
+            <li>Two of three witnesses signed it.<code>NOT_COSIGNED</code></li>
+            <li>It extends the log the device saw last.<code>STALE_OR_FORKED</code></li>
+            <li>An hour has passed for watchers to object.<code>NOT_SETTLED</code></li>
+            <li>Neither release nor key is revoked.<code>REVOKED</code></li>
+            <li>Not older than what is installed.<code>ROLLBACK</code></li>
+            <li>After Q-Day, classical needs two prior observers.<code>CLASSICAL_AFTER_SUNSET</code></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="witnesses">
+    <div class="wrap">
+      <div class="head">
+        <p class="kicker">Witnesses</p>
+        <h2>One honest watcher is enough.</h2>
+        <p>Witnesses bond every signature. Watchers need no stake at all.</p>
+      </div>
+      <div class="tablecard"><table><thead><tr><th>Witness</th><th>Key</th><th>Latest checkpoint</th></tr></thead><tbody id="wit"></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="block" id="proof">
+    <div class="wrap">
+      <div class="head">
+        <p class="kicker">On chain</p>
+        <h2>Nothing here is mocked.</h2>
+        <p>The settlement receipt was re-read from chain state. Every transaction the tools sent is below, oldest first; open any link and the chain answers.</p>
+      </div>
+      <div class="checks6" id="receipt"><div>Loading…</div></div>
+      <div class="card" style="margin-bottom:24px"><dl class="addr" id="addr"></dl></div>
+      <div class="tablecard"><table><thead><tr><th>UTC</th><th>What happened</th><th>Transaction</th></tr></thead><tbody id="txs"></tbody></table></div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap"><span>Kazashi is MIT licensed. Built for QoreChain “Build Before Q-Day”.</span><span id="gen"></span></div>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

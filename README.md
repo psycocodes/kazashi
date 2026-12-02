@@ -93,7 +93,7 @@ Built for the QoreChain "Build Before Q-Day" hackathon, Protocol Builders track.
 - `chain/rollup.mjs`: drives the rollup (deposit, L2 withdrawal, batches, fraud drill, watchtower). Uses the official `@qorechain/rdk` 0.9.0 qledger helpers.
 - `scripts/qtx.sh`: hybrid-signs any `qorechaind` transaction (`--generate-only`, then `tx pqc cosign`) and waits for inclusion.
 - `contracts/KazashiSwitch.sol` and `chain/switch.mjs`: the Q-Day switch, the pot and the witness bond on the QoreChain EVM, compiled with solc 0.8.28 and deployed with ethers.
-- `web/`: static site with the Logs, Watchers, Console and Q-Day simulation pages. It reads `web/data.json`.
+- `web/`: static site. `index.html` is the landing page; `explorer.html` has the file check, the log, device verdicts, the Q-Day simulation, witnesses and every transaction. Both pages share `style.css` and `app.js` and read `data.json`, `qday.json` and `proof.json`.
 
 ## Specs
 
