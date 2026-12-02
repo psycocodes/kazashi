@@ -39,21 +39,21 @@ Cosmos-lane links open the chain's REST record. EVM hashes can be looked up on `
 |---|---|---|
 | 19:03:51 | submit batch 1 (inbox_end 7, 5 entries, 0 withdrawals) | [`903318C3283722A9…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/903318C3283722A9F30850511DB9E52DE4331DD11B7224F155CAAE9A27C393A9) |
 | 19:21:45 | submit batch 2 (inbox_end 11, 4 entries, 0 withdrawals) | [`7955383F850AF382…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/7955383F850AF382EF18A2F4036372EB365420A70E4291331E5F3368D9305942) |
-| 20:22:30 | submit WRONG batch 3 (state root flipped) for the fraud drill | [`51284906F60B5C05…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/51284906F60B5C05AFF20B8C4CCE09E3773099BD90939D947C0D325540AF8DCC) |
-| 20:23:51 | fraud drill: wrong batch 3 + our watchtower's 4930 B fraud proof in one tx (fraud upheld, challenger qor1kt6ftg3tetd7srnnu0xpshwtgmvuc06z8jzw9q) | [`99A3189B434DBCDB…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/99A3189B434DBCDBF0BDB8C6A9D419152CC3BA07A74E370D1AEBBB8E037F1D0E) |
-| 20:23:57 | re-bond submitter 1000 QOR after the slash | [`1CB439462CB95B3E…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/1CB439462CB95B3E9DF013992369048FEA63FDF609E82669EB2B23C5D2FFABBA) |
 | 20:22:26 | fraud drill 1: wrong batch 3 rejected; fraud proof filed by an independent testnet watchtower (qor1v5np...), our bond slashed | [`F755624D2E3F18D1…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/F755624D2E3F18D1C54A6DC4BE697B1AAF5D7B25F1C2FA8C29DA313001362946) |
+| 20:22:30 | submit WRONG batch 3 (state root flipped) for the fraud drill | [`51284906F60B5C05…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/51284906F60B5C05AFF20B8C4CCE09E3773099BD90939D947C0D325540AF8DCC) |
+| 20:23:30 | re-bond submitter 1000 QOR after the slash | [`1CB439462CB95B3E…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/1CB439462CB95B3E9DF013992369048FEA63FDF609E82669EB2B23C5D2FFABBA) |
+| 20:23:51 | fraud drill: wrong batch 3 + our watchtower's 4930 B fraud proof in one tx (fraud upheld, challenger qor1kt6ftg3tetd7srnnu0xpshwtgmvuc06z8jzw9q) | [`99A3189B434DBCDB…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/99A3189B434DBCDBF0BDB8C6A9D419152CC3BA07A74E370D1AEBBB8E037F1D0E) |
 
 ## 4. EVM: KazashiSwitch (Proof of Break, pot, witness slashing, manual sunset)
 
 | Time (UTC) | Action | Tx |
 |---|---|---|
+| 19:09:00 | EVM setup: fund deployer qor1snx6mq3rp8yj3jd4jenthwphpc7v4mzqdvjt8w (0x84cdad82…) with 60 QOR (hybrid-signed bank send) | [`93B588CACA41B372…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/93B588CACA41B372296FB33D67B7CFE4D7685911BDFDD0CF0D5D3E1FBCDD2DD7) |
+| 19:09:30 | EVM setup: register deployer ML-DSA-87 key (hybrid mode) | [`B6D5B87B6612F9D1…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/B6D5B87B6612F9D1E868B02A0DC577AAC58DAF1091570F492D402425EC0321A3) |
+| 19:10:00 | EVM setup: open EVM window with the ML-DSA-87 key (7200 blocks, 20 txs, 50 QOR) | [`958A355C3E84CCF2…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/958A355C3E84CCF285E484BE7663DB4E16ED4C286F450C2E94F8182D7DE556B9) |
 | 19:14:11 | EVM deploy KazashiSwitch at 0xed9D149F013495B9A28bbdcB6304A29e366414F6 (lock 0xE0f260E1485f5ee9E65FaF8A5Ea47f8eb4D651fe, 2-of-3 switch holders) | `0x9fce1714627f30e0f74a0a9bf74841a97f486c406e9965076684f607f134c3e9` |
 | 19:14:29 | EVM fund Q-Day pot 5 QOR | `0x60c84151c480665d5324453952315b339c1632db8d4be0827a453d600aaca5db` |
 | 19:14:32 | EVM bond witness w2 with 2 QOR | `0x4a5e94835db43dbe85224355c08a75d92afe1bed153c730b8e451ebdb8ff5306` |
 | 19:14:37 | EVM slash witness w2 for equivocation (2 ML-DSA-87 cosigs checked by pqcVerify) | `0x866c7206ae86fbeb8987e5ff7e7fd299c3d8bdf0c87a3797d1843e57bdb6ebe0` |
 | 19:15:00 | EVM deploy KazashiSwitch at 0x9222721F318724FCfB72862225DA8b14DA4f19E8 (lock 0xE0f260E1485f5ee9E65FaF8A5Ea47f8eb4D651fe, 2-of-3 switch holders) | `0xd283c3800a1dfedeb96c89a41fd254948a54fa0a7dbb95d1493ac5ba8e659308` |
 | 19:15:04 | EVM manual sunset: 2-of-3 switch holders, ML-DSA-87 via pqcVerify | `0x5606e426c402a9e4241246f1e2323af52a490e064f76113237f5886330503c64` |
-| 19:09:00 | EVM setup: fund deployer qor1snx6mq3rp8yj3jd4jenthwphpc7v4mzqdvjt8w (0x84cdad82…) with 60 QOR (hybrid-signed bank send) | [`93B588CACA41B372…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/93B588CACA41B372296FB33D67B7CFE4D7685911BDFDD0CF0D5D3E1FBCDD2DD7) |
-| 19:09:30 | EVM setup: register deployer ML-DSA-87 key (hybrid mode) | [`B6D5B87B6612F9D1…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/B6D5B87B6612F9D1E868B02A0DC577AAC58DAF1091570F492D402425EC0321A3) |
-| 19:10:00 | EVM setup: open EVM window with the ML-DSA-87 key (7200 blocks, 20 txs, 50 QOR) | [`958A355C3E84CCF2…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/958A355C3E84CCF285E484BE7663DB4E16ED4C286F450C2E94F8182D7DE556B9) |

@@ -46,6 +46,21 @@
    "hash": "903318C3283722A9F30850511DB9E52DE4331DD11B7224F155CAAE9A27C393A9"
   },
   {
+   "time": "2026-12-02T19:09:00.000Z",
+   "label": "EVM setup: fund deployer qor1snx6mq3rp8yj3jd4jenthwphpc7v4mzqdvjt8w (0x84cdad82\u2026) with 60 QOR (hybrid-signed bank send)",
+   "hash": "93B588CACA41B372296FB33D67B7CFE4D7685911BDFDD0CF0D5D3E1FBCDD2DD7"
+  },
+  {
+   "time": "2026-12-02T19:09:30.000Z",
+   "label": "EVM setup: register deployer ML-DSA-87 key (hybrid mode)",
+   "hash": "B6D5B87B6612F9D1E868B02A0DC577AAC58DAF1091570F492D402425EC0321A3"
+  },
+  {
+   "time": "2026-12-02T19:10:00.000Z",
+   "label": "EVM setup: open EVM window with the ML-DSA-87 key (7200 blocks, 20 txs, 50 QOR)",
+   "hash": "958A355C3E84CCF285E484BE7663DB4E16ED4C286F450C2E94F8182D7DE556B9"
+  },
+  {
    "time": "2026-12-02T19:14:11.237Z",
    "label": "EVM deploy KazashiSwitch at 0xed9D149F013495B9A28bbdcB6304A29e366414F6 (lock 0xE0f260E1485f5ee9E65FaF8A5Ea47f8eb4D651fe, 2-of-3 switch holders)",
    "hash": "0x9fce1714627f30e0f74a0a9bf74841a97f486c406e9965076684f607f134c3e9"
@@ -96,21 +111,6 @@
    "hash": "EDC16E09561E5276E118C7E409C9EABDABB0EE8513AC4108C8DBFB426FE15240"
   },
   {
-   "time": "2026-12-02T19:09:00.000Z",
-   "label": "EVM setup: fund deployer qor1snx6mq3rp8yj3jd4jenthwphpc7v4mzqdvjt8w (0x84cdad82\u2026) with 60 QOR (hybrid-signed bank send)",
-   "hash": "93B588CACA41B372296FB33D67B7CFE4D7685911BDFDD0CF0D5D3E1FBCDD2DD7"
-  },
-  {
-   "time": "2026-12-02T19:09:30.000Z",
-   "label": "EVM setup: register deployer ML-DSA-87 key (hybrid mode)",
-   "hash": "B6D5B87B6612F9D1E868B02A0DC577AAC58DAF1091570F492D402425EC0321A3"
-  },
-  {
-   "time": "2026-12-02T19:10:00.000Z",
-   "label": "EVM setup: open EVM window with the ML-DSA-87 key (7200 blocks, 20 txs, 50 QOR)",
-   "hash": "958A355C3E84CCF285E484BE7663DB4E16ED4C286F450C2E94F8182D7DE556B9"
-  },
-  {
    "time": "2026-12-02T19:21:45.035Z",
    "label": "submit batch 2 (inbox_end 11, 4 entries, 0 withdrawals)",
    "hash": "7955383F850AF382EF18A2F4036372EB365420A70E4291331E5F3368D9305942"
@@ -131,24 +131,24 @@
    "hash": "3CB91333867423946F642474C160DAE67EC7739CAEAA96E28434F5FD55506F96"
   },
   {
+   "time": "2026-12-02T20:22:26.000Z",
+   "label": "fraud drill 1: wrong batch 3 rejected; fraud proof filed by an independent testnet watchtower (qor1v5np...), our bond slashed",
+   "hash": "F755624D2E3F18D1C54A6DC4BE697B1AAF5D7B25F1C2FA8C29DA313001362946"
+  },
+  {
    "time": "2026-12-02T20:22:30.229Z",
    "label": "submit WRONG batch 3 (state root flipped) for the fraud drill",
    "hash": "51284906F60B5C05AFF20B8C4CCE09E3773099BD90939D947C0D325540AF8DCC"
   },
   {
-   "time": "2026-12-02T20:23:51.752Z",
-   "label": "fraud drill: wrong batch 3 + our watchtower's 4930 B fraud proof in one tx (fraud upheld, challenger qor1kt6ftg3tetd7srnnu0xpshwtgmvuc06z8jzw9q)",
-   "hash": "99A3189B434DBCDBF0BDB8C6A9D419152CC3BA07A74E370D1AEBBB8E037F1D0E"
-  },
-  {
-   "time": "2026-12-02T20:23:57.000Z",
+   "time": "2026-12-02T20:23:30.000Z",
    "label": "re-bond submitter 1000 QOR after the slash",
    "hash": "1CB439462CB95B3E9DF013992369048FEA63FDF609E82669EB2B23C5D2FFABBA"
   },
   {
-   "time": "2026-12-02T20:22:26.000Z",
-   "label": "fraud drill 1: wrong batch 3 rejected; fraud proof filed by an independent testnet watchtower (qor1v5np...), our bond slashed",
-   "hash": "F755624D2E3F18D1C54A6DC4BE697B1AAF5D7B25F1C2FA8C29DA313001362946"
+   "time": "2026-12-02T20:23:51.752Z",
+   "label": "fraud drill: wrong batch 3 + our watchtower's 4930 B fraud proof in one tx (fraud upheld, challenger qor1kt6ftg3tetd7srnnu0xpshwtgmvuc06z8jzw9q)",
+   "hash": "99A3189B434DBCDBF0BDB8C6A9D419152CC3BA07A74E370D1AEBBB8E037F1D0E"
   }
  ],
  "switch": {

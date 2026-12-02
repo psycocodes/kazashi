@@ -2,7 +2,7 @@
 """Render PROOF.md from chain/txlog.tsv (every tx the tools sent) plus the contract addresses."""
 import json, pathlib
 root = pathlib.Path(__file__).resolve().parent.parent
-rows = [l.split("\t") for l in (root / "chain/txlog.tsv").read_text().splitlines() if l.strip()]
+rows = sorted(l.split("\t") for l in (root / "chain/txlog.tsv").read_text().splitlines() if l.strip())
 cos = lambda h: f"[`{h[:16]}…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/{h})"
 evm = lambda h: f"`{h}`"
 groups = {
