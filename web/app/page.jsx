@@ -1,21 +1,19 @@
 import { Bar, Footer, Boot } from "./chrome";
+import Dither from "./dither";
 
 export const metadata = { title: "Kazashi: proof of what software was real before Q-Day" };
 
-const USES = [
-  ["ph-cpu", "Firmware and OTA updates", "Routers, cars, medical devices and industrial controllers check every image before flashing it."],
-  ["ph-device-mobile", "Operating systems and apps", "Phones and laptops compare each update against the public record before installing it."],
-  ["ph-package", "Package registries", "npm, PyPI and crates.io releases are recorded by independent observers, even before maintainers sign up."],
-  ["ph-stack", "Containers and CI artifacts", "Images and build outputs are fingerprinted in CI, so production pulls only what was published."],
-  ["ph-brain", "AI models and agent skills", "Weights, adapters and agent skills are files too: pin the ones you vetted and refuse silent swaps."],
-  ["ph-lock-key", "Embargoed security fixes", "The fix is sealed with ML-KEM-1024 to device makers, and its fingerprint is public before release."],
+const STEPS = [
+  ["tree", "Sign", "A vendor puts a release's SHA-256 into a pack and signs the whole pack once with ML-DSA-87."],
+  ["chain", "Record", "The pack is posted to the kazashi-1 rollup on QoreChain. Its place in the chain is its timestamp."],
+  ["waves", "Witness", "Independent witnesses cosign the log's checkpoint. A device needs two of three."],
+  ["scan", "Check", "Before installing, a device runs nine checks. One failure and the file is refused, with a reason."],
 ];
 
-const AUDIENCE = [
-  ["Vendors", "Sign every build in CI with one command. One signature covers a whole pack of releases.", "kazashi release --key acme fw 2.4 7 out/fw.bin", "/docs#vendors"],
-  ["Device makers", "Call one function before installing. It returns install or a refusal code, and the same code runs bare-metal on a Cortex-M chip.", "kazashi init && kazashi check firmware.bin", "/docs#devices"],
-  ["Registries and observers", "Record what already ships today, signed classically, so it stays trusted after Q-Day.", "kazashi observe --key obs --source npm npm:left-pad 1.3.0 pkg.tgz", "/docs#observers"],
-  ["Witnesses and watchers", "Cosign checkpoints with a bond, or watch for free. One honest watcher is enough.", "kazashi watch --chain", "/docs#watchers"],
+const GUARDS = [
+  ["Embargoed fixes", "A security fix is sealed with ML-KEM-1024 to device makers. Its fingerprint is public before the fix is."],
+  ["Watchtower", "A watchtower re-executes each rollup batch and files a fraud proof if the result does not match."],
+  ["Bonded witnesses", "A witness that signs two different logs of the same size loses its bond."],
 ];
 
 export default function Home() {
@@ -23,57 +21,69 @@ export default function Home() {
     <>
       <Bar />
       <main id="top">
-        <section className="hero screen">
-          <pre id="lattice" aria-hidden="true"></pre>
+        <section className="hero">
           <div className="wrap">
-            <a className="pill" href="/explorer#proof"><b>Live</b><span id="netlabel">Running on QoreChain testnet</span><i className="ph ph-caret-right" aria-hidden="true"></i></a>
-            <h1>Remember what was real before <span className="hl" data-crypt>Q-Day</span>.</h1>
+            <p className="eyebrow"><i aria-hidden="true"></i><span id="netlabel">Live on QoreChain testnet</span></p>
+            <h1>Kazashi remembers what software was real before Q-Day.</h1>
             <p className="lede">
-              Quantum computers will forge the signatures that protect software updates today. Kazashi records every release now, in a public
-              post-quantum log on QoreChain, so that after Q-Day any device can still tell a real update from a forged one.
+              A post-quantum public log of software releases. Devices install only what is in it.
             </p>
             <div className="ctas">
-              <a className="btn primary lg" href="/docs#start"><i className="ph ph-rocket-launch" aria-hidden="true"></i>Get started</a>
-              <a className="btn lg" href="/explorer#check"><i className="ph ph-fingerprint" aria-hidden="true"></i>Check a file</a>
+              <a className="btn" href="/explorer#check">Check a file</a>
+              <a className="btn ghost" href="/docs#start">Read the docs</a>
             </div>
           </div>
+          <div className="art"><Dither kind="lattice" px={3} label="A turning lattice, drawn in ordered dither" /></div>
         </section>
 
         <section className="block" id="problem">
           <div className="wrap">
-            <div className="head">
+            <div className="head" data-rise>
               <p className="kicker">The problem</p>
-              <h2>Every software update is trusted because of a signature that a quantum computer can fake.</h2>
+              <h2>Updates are trusted because of signatures a quantum computer can forge.</h2>
             </div>
-            <div className="features">
-              <div className="feat"><div className="ic"><i className="ph ph-seal-check" aria-hidden="true"></i></div><h3>Today</h3><p>Your phone installs an update because it carries a valid RSA or ECDSA signature from the vendor.</p></div>
-              <div className="feat"><div className="ic"><i className="ph ph-warning" aria-hidden="true"></i></div><h3>On Q-Day</h3><p>Anyone with a large quantum computer can produce that same valid signature for malware. The check still passes.</p></div>
-              <div className="feat"><div className="ic"><i className="ph ph-shield-check" aria-hidden="true"></i></div><h3>With Kazashi</h3><p>A forger can fake a signature, but not an entry in a public log that was written before Q-Day. The device refuses.</p></div>
+            <div className="cols" data-rise>
+              <div><h3>Today</h3><p>A device installs an update because it carries a valid RSA or ECDSA signature.</p></div>
+              <div><h3>On Q-Day</h3><p>A large quantum computer can make that same valid signature for malware. The check still passes.</p></div>
+              <div><h3>With Kazashi</h3><p>A forger can fake a signature. They cannot add an entry to a log that was written and witnessed before.</p></div>
             </div>
           </div>
         </section>
 
         <section className="block" id="how">
           <div className="wrap">
-            <div className="head">
+            <div className="head" data-rise>
               <p className="kicker">How it works</p>
-              <h2>Four steps, all live on QoreChain testnet.</h2>
+              <h2>Four steps. All live on testnet.</h2>
             </div>
-            <div className="features steps">
-              <div className="feat"><span className="num">1</span><h3>A vendor signs a pack</h3><p>The build's SHA-256 goes into a release pack, signed once with ML-DSA-87.</p></div>
-              <div className="feat"><span className="num">2</span><h3>QoreChain records it</h3><p>The pack is posted to the <code>kazashi-1</code> rollup. Its position on the chain is its timestamp.</p></div>
-              <div className="feat"><span className="num">3</span><h3>Witnesses cosign</h3><p>Independent witnesses sign the log's checkpoint. A device needs two of three.</p></div>
-              <div className="feat"><span className="num">4</span><h3>The device checks</h3><p>Nine checks run before install. One failure and the update is refused, with a reason.</p></div>
+            <div className="cols four" data-rise>
+              {STEPS.map(([kind, title, text], i) => (
+                <div key={title}>
+                  <div className="tile"><Dither kind={kind} px={3} /></div>
+                  <span className="n">0{i + 1}</span>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </div>
+              ))}
             </div>
-            <div className="window">
+          </div>
+        </section>
+
+        <section className="block" id="live">
+          <div className="wrap">
+            <div className="head" data-rise>
+              <p className="kicker">Live</p>
+              <h2>The current checkpoint, and a device reading it.</h2>
+            </div>
+            <div className="window" data-rise>
               <div className="chrome"><i></i><i></i><i></i><span id="chromepath">kazashi-1 / checkpoint</span></div>
               <div className="panes">
                 <div>
-                  <p className="label"><i className="ph ph-seal-check" aria-hidden="true"></i>The live checkpoint, signed by witnesses</p>
+                  <p className="label">Checkpoint, cosigned by witnesses</p>
                   <pre className="note" id="note">Loading…</pre>
                 </div>
                 <div>
-                  <p className="label"><i className="ph ph-terminal-window" aria-hidden="true"></i>A device checking files against the live log</p>
+                  <p className="label">kazashi check, against the live log</p>
                   <pre className="term" id="term"></pre>
                 </div>
               </div>
@@ -82,99 +92,93 @@ export default function Home() {
         </section>
 
         <section className="block" id="compression">
-          <div className="wrap">
-            <div className="split2">
-              <div className="head">
-                <p className="kicker">Sigpack compression</p>
-                <h2>One post-quantum signature for a whole pack of releases.</h2>
+          <div className="wrap feature">
+            <div data-rise>
+              <p className="kicker">Sigpack</p>
+              <div className="head" style={{ marginBottom: 36 }}>
+                <h2>One signature for a whole pack.</h2>
                 <p>
-                  ML-DSA-87 signatures are 4,627 bytes, about 70 times an ECDSA signature. Signing every release separately makes a post-quantum log
-                  expensive. Kazashi signs the Merkle root of a pack instead, so one signature covers every entry, and a device proves its entry with a
-                  few 32-byte hashes.
+                  An ML-DSA-87 signature is 4,627 bytes. Kazashi signs the Merkle root of a pack instead of each release, and a device proves its
+                  entry with a few 32-byte hashes.
                 </p>
-                <p><a href="/docs#compression">Read how Sigpack works</a></p>
               </div>
-              <div className="bars" role="img" aria-label="Bytes on chain per release entry: unbatched 4,810; pack of 12 on qledger, 503; pack of 985 on a 128 KiB rollup, 116.">
-                <div className="barrow"><span>One signature per release</span><div className="bar"><i style={{ width: "100%" }}></i></div><b>4,810 B</b></div>
-                <div className="barrow"><span>Pack of 12 (6 KiB post, live today)</span><div className="bar"><i style={{ width: "10.5%" }}></i></div><b>503 B</b></div>
-                <div className="barrow"><span>Pack of 985 (128 KiB post)</span><div className="bar"><i style={{ width: "2.4%" }}></i></div><b>116 B</b></div>
-                <p className="note-sm">Bytes on chain per release, measured from real packs: 4,699 B fixed per pack plus 111 B per entry. One signature check per pack instead of one per release.</p>
+              <div className="bars" role="img" aria-label="Bytes on chain per release: one signature each, 4,810; pack of 12, 503; pack of 985, 116.">
+                <div className="barrow"><span>One signature per release</span><div className="meter"><i style={{ width: "100%" }}></i></div><b>4,810 B</b></div>
+                <div className="barrow"><span>Pack of 12, live today</span><div className="meter"><i style={{ width: "10.5%" }}></i></div><b>503 B</b></div>
+                <div className="barrow"><span>Pack of 985, 128 KiB post</span><div className="meter"><i style={{ width: "2.4%" }}></i></div><b>116 B</b></div>
               </div>
+              <p className="note-sm">Bytes on chain per release, measured from real packs.</p>
             </div>
+            <div className="art" data-rise><Dither kind="tree" px={4} label="A Merkle tree with a pulse climbing to its root" /></div>
           </div>
         </section>
 
-        <section className="block" id="qday">
-          <div className="wrap">
-            <div className="head">
+        <section className="block dark" id="qday">
+          <div className="wrap feature">
+            <div className="art" data-rise><Dither kind="sunset" px={4} label="A dithered sun setting on a horizon" /></div>
+            <div data-rise>
               <p className="kicker">The Q-Day switch</p>
-              <h2>A bounty that tells every device the day classical signatures broke.</h2>
-              <p>
-                Nobody can announce Q-Day reliably, so Kazashi lets cryptography announce itself. A smart contract holds a pot of QOR and a lock: a
-                secp256k1 key that nobody holds, because its point was derived from a hash. Producing a valid signature for it is proof that
-                secp256k1 is broken.
-              </p>
-            </div>
-            <div className="features">
-              <div className="feat"><div className="ic"><i className="ph ph-coins" aria-hidden="true"></i></div><h3>Anyone funds the pot</h3><p>Vendors, foundations and users add QOR. Withdrawals wait 7 days, so funders can't flee a claim in progress.</p></div>
-              <div className="feat"><div className="ic"><i className="ph ph-key" aria-hidden="true"></i></div><h3>A break claims it</h3><p>Whoever signs for the lock wins the whole pot. The contract builds the message itself, so a claim can't be copied or front-run.</p></div>
-              <div className="feat"><div className="ic"><i className="ph ph-sun-horizon" aria-hidden="true"></i></div><h3>The sunset follows</h3><p>From then on, devices accept classical releases only if two independent observers recorded them before the switch.</p></div>
-              <div className="feat"><div className="ic"><i className="ph ph-users-three" aria-hidden="true"></i></div><h3>A manual backup</h3><p>Two of three switch holders can also flip it, each signing with ML-DSA-87, checked on chain by <code>pqcVerify</code>.</p></div>
-              <div className="feat"><div className="ic"><i className="ph ph-gavel" aria-hidden="true"></i></div><h3>Witnesses are bonded</h3><p>A witness that signs two different logs of the same size loses its bond: half to the reporter, half to the pot.</p></div>
-              <div className="feat"><div className="ic"><i className="ph ph-check-circle" aria-hidden="true"></i></div><h3>Deployed and tested</h3><p>Live on QoreChain's EVM. A fake claim is refused, the slashing drill and the 2-of-3 sunset ran on chain.</p></div>
+              <div className="head" style={{ marginBottom: 0 }}>
+                <h2>Cryptography announces its own end.</h2>
+                <p>
+                  A contract on QoreChain holds a bounty and a secp256k1 key that nobody holds. Whoever signs for it claims the bounty, and the switch
+                  flips a sunset.
+                </p>
+                <p>
+                  After the sunset, a classical signature counts only if it was recorded before. Two of three switch holders, signing with ML-DSA-87,
+                  can also flip it.
+                </p>
+              </div>
             </div>
           </div>
         </section>
 
-        <section className="block" id="uses">
+        <section className="block" id="guards">
           <div className="wrap">
-            <div className="head">
-              <p className="kicker">Where it fits</p>
-              <h2>Anything a device installs is a file Kazashi can vouch for.</h2>
+            <div className="head" data-rise>
+              <p className="kicker">Also built</p>
+              <h2>Quiet safeguards.</h2>
             </div>
-            <div className="features">
-              {USES.map(([icon, title, text]) => (
-                <div className="feat" key={title}><div className="ic"><i className={`ph ${icon}`} aria-hidden="true"></i></div><h3>{title}</h3><p>{text}</p></div>
-              ))}
+            <div className="cols" data-rise>
+              {GUARDS.map(([title, text]) => <div key={title}><h3>{title}</h3><p>{text}</p></div>)}
             </div>
           </div>
         </section>
 
-        <section className="block" id="who">
+        <section className="block" id="use">
           <div className="wrap">
-            <div className="head">
-              <p className="kicker">Integrate</p>
-              <h2>Pick your role. Each one is a single command.</h2>
-              <p>Kazashi ships as a Rust library (no_std, so it fits in firmware) and the <code>kazashi</code> command-line tool.</p>
+            <div className="head" data-rise>
+              <p className="kicker">Use it</p>
+              <h2>With the tools you already run.</h2>
+              <p>Observers record npm and Arch packages after checking the registry or packager signature. Your installs are then checked against the log.</p>
             </div>
-            <div className="roles">
-              {AUDIENCE.map(([who, text, cmd, href]) => (
-                <a className="role" href={href} key={who}>
-                  <h3>{who} <i className="ph ph-arrow-right" aria-hidden="true"></i></h3>
-                  <p>{text}</p>
-                  <code>{cmd}</code>
-                </a>
-              ))}
+            <div className="cols" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(280px,1fr))" }} data-rise>
+              <div>
+                <h3>npm</h3>
+                <p>Check every package in a lockfile before <code>npm ci</code>.</p>
+                <pre className="code"><code>node integrations/npm/npm-check.mjs && npm ci</code></pre>
+              </div>
+              <div>
+                <h3>Arch Linux</h3>
+                <p>A pacman hook checks each package before it installs.</p>
+                <pre className="code"><code>integrations/pacman/install.sh</code></pre>
+              </div>
+              <div>
+                <h3>Anything else</h3>
+                <p>One command on any file. Exit code 0 means install.</p>
+                <pre className="code"><code>kazashi init && kazashi check firmware.bin</code></pre>
+              </div>
             </div>
           </div>
         </section>
-
-        <div className="strip" aria-label="Built on">
-          <div className="wrap">
-            <span><i className="ph ph-signature" aria-hidden="true"></i>ML-DSA-87 (FIPS 204)</span>
-            <span><i className="ph ph-lock-key" aria-hidden="true"></i>ML-KEM-1024 (FIPS 203)</span>
-            <span><i className="ph ph-tree-structure" aria-hidden="true"></i>RFC 6962 Merkle</span>
-            <span><i className="ph ph-stamp" aria-hidden="true"></i>C2SP checkpoints</span>
-            <span><i className="ph ph-cube" aria-hidden="true"></i>QoreChain rollup</span>
-          </div>
-        </div>
 
         <section className="final">
-          <div className="wrap">
-            <h2>Record it now. <span className="hl">Prove it later.</span></h2>
+          <div className="wrap" data-rise>
+            <div className="art"><Dither kind="chain" px={3} /></div>
+            <h2>Record it now. Prove it later.</h2>
             <div className="ctas">
-              <a className="btn primary lg" href="/docs#start"><i className="ph ph-rocket-launch" aria-hidden="true"></i>Get started</a>
-              <a className="btn lg" href="/explorer#proof"><i className="ph ph-link-simple" aria-hidden="true"></i>See every transaction</a>
+              <a className="btn" href="/explorer">Open the explorer</a>
+              <a className="btn ghost" href="/docs">Read the docs</a>
             </div>
           </div>
         </section>

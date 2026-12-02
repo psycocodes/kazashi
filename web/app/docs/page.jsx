@@ -1,4 +1,5 @@
 import { Bar, Footer, REPO } from "../chrome";
+import Dither from "../dither";
 
 export const metadata = { title: "Docs" };
 
@@ -44,7 +45,8 @@ export default function Docs() {
     <>
       <Bar />
       <main id="top">
-        <section className="page-head" style={{ borderBottom: "1px solid var(--rule)" }}>
+        <section className="page-head">
+          <div className="art"><Dither kind="flow" px={3} /></div>
           <div className="wrap">
             <p className="kicker">Docs</p>
             <h1>Use Kazashi in your release pipeline and on your devices.</h1>
@@ -166,11 +168,22 @@ kazashi-mcu: peak heap 106244 B of 262144 B, peak stack 192724 B`}</Code>
             <p>
               Most vendors won't adopt anything before Q-Day. Observers close that gap: they record a release's fingerprint and its classical
               signature, signed with their own ML-DSA-87 key. No change is needed from the vendor. Today <code>kazashi observe</code> records the signature
-              you pass it; checking that signature against the registry's key first is the observer operator's job, and an automated observer that does
-              it for npm and Pixel feeds is on the roadmap.
+              you pass it; checking that signature against the registry's key first is the observer operator's job. The npm and Arch observers
+              below do that check before they post.
             </p>
             <Code>{`kazashi observe --key observer-a --source npm npm:left-pad 1.3.0 left-pad-1.3.0.tgz --classical-sig <hex>`}</Code>
             <p>Devices choose which observers they trust and require two from different operators. A registry such as npm, PyPI or crates.io can run one observer itself; a security company or a foundation can run the second.</p>
+
+            <h3>npm</h3>
+            <p><code>integrations/npm/npm-observer.mjs</code> downloads each tarball, checks it against the registry's sha512 integrity and npm's ECDSA
+              registry signature, and only then posts an observed entry. <code>npm-check.mjs</code> checks every package in a lockfile before install.</p>
+            <Code>{`node integrations/npm/npm-observer.mjs --key obs-a left-pad@1.3.0
+node integrations/npm/npm-check.mjs package-lock.json && npm ci     # exit 3 if any package is refused`}</Code>
+            <h3>Arch Linux</h3>
+            <p><code>integrations/pacman/arch-observer.sh</code> verifies the packager's signature against the Arch keyring before posting. A pacman
+              hook checks every package before a transaction; it reports by default and blocks with <code>--enforce</code>.</p>
+            <Code>{`integrations/pacman/arch-observer.sh --key obs-a /var/cache/pacman/pkg/<name>-<ver>-<arch>.pkg.tar.zst
+integrations/pacman/install.sh     # installs the hook, report-only`}</Code>
 
             <h2 id="watchers">For witnesses and watchers</h2>
             <ul>
@@ -268,7 +281,7 @@ kazashi-mcu: peak heap 106244 B of 262144 B, peak stack 192724 B`}</Code>
             <h2 id="limits">What is not built yet</h2>
             <ul>
               <li>The checker compiled to WebAssembly for the browser (the explorer shows results computed by the Rust checker).</li>
-              <li>Automated observers that follow npm and Pixel release feeds.</li>
+              <li>An automated observer for Pixel release feeds.</li>
               <li>A lock ladder of weaker keys that shows progress towards Q-Day before the full break.</li>
               <li>Trap entries that test whether witnesses really check (Proof of Vigilance), and attestors that rebuild packages from source.</li>
               <li>LMS signatures, and blocking (not just detecting) Android system updates.</li>

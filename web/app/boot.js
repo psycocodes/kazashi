@@ -22,58 +22,11 @@ function decrypt(el, text, ms = 900) {
 }
 document.querySelectorAll("[data-crypt]").forEach(el => decrypt(el, el.textContent, 1100));
 
-/* ASCII lattice: a skewed 3D lattice (the maths under ML-DSA and ML-KEM) drawn as a wireframe,
-   snapped to the character grid; points in the same cell merge into denser characters. */
-(function lattice() {
-  const pre = document.getElementById("lattice"), RAMP = " .:-=+*#%@";
-  if (!pre) return;
-  let cols = 0, rows = 0, cw = 7.2;
-  const ch = 12, N = 3, pts = [], edges = [];
-  const id = (i, j, k) => ((i + N) * (2 * N + 1) + (j + N)) * (2 * N + 1) + (k + N);
-  for (let i = -N; i <= N; i++) for (let j = -N; j <= N; j++) for (let k = -N; k <= N; k++) {
-    pts.push([i + 0.35 * j, j + 0.2 * k, k + 0.15 * i, i === 0 && j === 0 && k === 0]);
-    if (i < N) edges.push([id(i, j, k), id(i + 1, j, k)]);
-    if (j < N) edges.push([id(i, j, k), id(i, j + 1, k)]);
-    if (k < N) edges.push([id(i, j, k), id(i, j, k + 1)]);
-  }
-  function size() {
-    const probe = document.createElement("span"); probe.textContent = "M".repeat(50); pre.append(probe);
-    cw = probe.getBoundingClientRect().width / 50 || 7.2; probe.remove();
-    cols = Math.ceil(pre.clientWidth / cw); rows = Math.ceil(pre.clientHeight / ch);
-  }
-  function frame(t) {
-    const a = t * 0.00011, b = 0.55 + Math.sin(t * 0.00007) * 0.25;
-    const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
-    const buf = new Float32Array(cols * rows), hot = new Uint8Array(cols * rows);
-    const cx = cols * 0.5, cy = rows * 0.5, scale = Math.min(cols * cw * 0.7, rows * ch) / 6.2;
-    const P = pts.map(([x, y, z]) => {
-      const x1 = x * ca - z * sa, z1 = x * sa + z * ca, y1 = y * cb - z1 * sb, z2 = y * sb + z1 * cb, p = 14 / (z2 + 16);
-      return [cx + (x1 * scale * p) / cw, cy + (y1 * scale * p) / ch, Math.max(0.2, Math.min(1, (5 - z2) / 9))];
-    });
-    const put = (x, y, w) => { const c = Math.round(x), r = Math.round(y); if (c >= 0 && r >= 0 && c < cols && r < rows) buf[r * cols + c] += w; };
-    for (const [u, v] of edges) {
-      const A = P[u], B = P[v], n = Math.max(2, Math.ceil(Math.hypot(B[0] - A[0], B[1] - A[1])));
-      for (let s = 1; s < n; s++) put(A[0] + (B[0] - A[0]) * s / n, A[1] + (B[1] - A[1]) * s / n, 0.24 * (A[2] + B[2]) / 2);
-    }
-    P.forEach(([x, y, w], n) => { put(x, y, 0.8 * w); if (pts[n][3]) { const c = Math.round(x), r = Math.round(y); if (c >= 0 && r >= 0 && c < cols && r < rows) hot[r * cols + c] = 1; } });
-    let out = "";
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        const v = buf[r * cols + c];
-        if (hot[r * cols + c]) { out += "<i>@</i>"; continue; }
-        const g = RAMP[Math.min(RAMP.length - 1, Math.floor(v * 6))];
-        out += v > 0.45 ? `<b>${g}</b>` : g;
-      }
-      out += "\n";
-    }
-    pre.innerHTML = out;
-  }
-  let on = true, last = 0;
-  new IntersectionObserver(([e]) => { on = e.isIntersecting; }).observe(pre);
-  function loop(t) { if (on && t - last > 50) { frame(t); last = t; } requestAnimationFrame(loop); }
-  size(); addEventListener("resize", () => { size(); frame(performance.now()); });
-  if (still) frame(4000); else requestAnimationFrame(loop);
-})();
+/* Sections settle in once as they scroll into view. Added here, so without JS nothing is hidden. */
+if (!still) {
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+  document.querySelectorAll("[data-rise]").forEach(el => { el.classList.add("rise"); io.observe(el); });
+}
 
 const WHY = {
   DIGEST_MISMATCH: "The bytes don't match the fingerprint in the log.",
@@ -171,7 +124,7 @@ function render(d) {
   decrypt($("root"), root, 1400);
   $("f-entries").textContent = es.length; $("f-packs").textContent = d.packs.length;
   $("f-wit").textContent = `${cp.cosigs.length}/${d.witnesses.length}`; $("f-alarms").textContent = d.alarms.length;
-  $("netlabel").textContent = `Live on QoreChain testnet, ${es.length} entries in ${d.rollup}`;
+  $("netlabel").textContent = `Live on QoreChain testnet · ${es.length} entries`;
   $("chromepath").textContent = `${d.rollup} / checkpoint ${cp.size}`;
   $("gen").textContent = `Data exported ${new Date(d.generated * 1000).toUTCString()}`;
   for (const e of es) {
