@@ -22,12 +22,25 @@ Built for the QoreChain "Build Before Q-Day" hackathon, Protocol Builders track.
 | ✅ Verified settlement receipt | **The device verifies inclusion itself.** It checks the RFC 6962 inclusion proof against a checkpoint cosigned by 2 of 3 witnesses with ML-DSA-87, plus a consistency proof and a 3,600 s settle time. Rollup batches are verified by re-execution from chain data (`watchtower`). | `kazashi check`, `rollup.mjs watchtower` |
 | ✅ Watchtower | **Two layers.**<br>- `kazashi watch` re-verifies every pack signature, version sequence, checkpoint and cosignature, flags witness equivocation, and with `--chain` matches every pack against QoreChain's inbox commitments.<br>- `node chain/rollup.mjs watchtower --challenge` re-executes every rollup batch from the inbox data on chain. If a state root is wrong, it builds a qledger fraud proof and files `challenge-batch`. | PROOF.md §3 |
 | ✅ ML-KEM data protection | **Embargoed patch.** The fix is sealed with ML-KEM-1024 plus ChaCha20-Poly1305 to the device maker's key. The SHA-256 of the sealed blob is committed in the log before release. | PROOF.md §2 (embargo commit) |
-| ✅ Threat model | [`THREAT_MODEL.md`](THREAT_MODEL.md): 14 threats. Each checker threat is reproduced as an attack test. | `cargo test` |
+| ✅ Threat model | [`THREAT_MODEL.md`](THREAT_MODEL.md): 16 threats. Each checker threat is reproduced as an attack test. | `cargo test` |
+
+**Also built: the Q-Day switch on the QoreChain EVM** ([`contracts/KazashiSwitch.sol`](contracts/KazashiSwitch.sol), deployed on diana; see PROOF.md §4).
+- **Proof of Break (automatic switch).** The lock is a secp256k1 point whose x coordinate is `SHA-256("kazashi/lock/v1/" | rung | ctr)`.
+  - The constructor re-derives the point on chain (square root with `modexp`), so anyone can see that nobody holds its private key.
+  - `claim()` computes the digest itself, bound to the chain, the contract and the payout address. It requires `ecrecover` to return the lock's address.
+  - A successful claim pays the pot and flips `sunset`.
+  - Live: a claim from an ordinary key is refused with `not a break`.
+- **Pot.**
+  - `fund()`: anyone can add QOR.
+  - `requestWithdraw()`, then `withdraw()` after 7 days. The delay stops funders from fleeing when they see a claim coming.
+- **Witness bond and slashing.**
+  - A witness bonds against its ML-DSA-87 key.
+  - `slashEquivocation()` takes two C2SP cosignature texts with the same origin and size but different roots. It checks both with `pqcVerify` (precompile `0x…0a01`) and pays half the bond to the reporter and half to the pot.
+  - Live: a witness was slashed.
+- **Manual switch.** 2-of-3 switch holders sign the sunset message with ML-DSA-87, checked with `pqcVerify`. Live on a second instance.
+- The matching `sunset` entry is in the log, referencing that transaction.
 
 **Roadmap (not built, so not claimed):**
-- The EVM contracts:
-  - automatic Q-Day switch (Proof of Break bounty on a key nobody holds, funded pot);
-  - witness bond with on-chain slashing.
 - In-browser WASM checker.
 - no_std checker clip in QEMU.
 - Observer automation for npm and Pixel feeds.
@@ -79,6 +92,7 @@ Built for the QoreChain "Build Before Q-Day" hackathon, Protocol Builders track.
 - `crates/kazashi-cli`: the `kazashi` binary.
 - `chain/rollup.mjs`: drives the rollup (deposit, L2 withdrawal, batches, fraud drill, watchtower). Uses the official `@qorechain/rdk` 0.9.0 qledger helpers.
 - `scripts/qtx.sh`: hybrid-signs any `qorechaind` transaction (`--generate-only`, then `tx pqc cosign`) and waits for inclusion.
+- `contracts/KazashiSwitch.sol` and `chain/switch.mjs`: the Q-Day switch, the pot and the witness bond on the QoreChain EVM, compiled with solc 0.8.28 and deployed with ethers.
 - `web/`: static site with the Logs, Watchers, Console and Q-Day simulation pages. It reads `web/data.json`.
 
 ## Specs
@@ -115,6 +129,15 @@ node chain/rollup.mjs batch                 # plan + submit the next batch
 node chain/rollup.mjs execute 0 0           # after the 1 h window: pay withdrawal (run twice: refused)
 node chain/rollup.mjs bad-batch             # fraud drill: wrong state root
 node chain/rollup.mjs watchtower --challenge
+```
+
+Q-Day switch (EVM). Open an EVM window first with the deployer's ML-DSA-87 key (`tx pqc open-evm-window`):
+
+```sh
+node chain/compile.mjs
+export DEPLOYER_KEY=0x...                   # deployer's eth_secp256k1 key; never written to disk
+node chain/switch.mjs deploy | fund 5 | claim-test | bond w2 | slash w2 | status
+SWITCH_STATE=switch-sunset.json node chain/switch.mjs deploy && SWITCH_STATE=switch-sunset.json node chain/switch.mjs sunset
 ```
 
 Device check:

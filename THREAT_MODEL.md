@@ -26,6 +26,8 @@ Each row below names a test in `crates/kazashi-core/src/tests.rs`, run with `car
 | T11 | A stolen vendor key signs a release the vendor never built | Vendor-mode watcher compares the log against the CI build list | watcher `UnknownRelease` | same test |
 | T12 | The rollup submitter posts a batch with a wrong state root (for example, to steal deposits) | The watchtower re-executes the batch from inbox data on chain and files a fraud proof; the submitter's bond is slashed | rollup `challenge-batch` | live drill, see `PROOF.md` |
 | T13 | A withdrawal is replayed | The chain pays each withdrawal leaf once | chain refusal | live, see `PROOF.md` |
+| T15 | Someone claims the Q-Day bounty without breaking secp256k1, or copies a pending claim from the mempool | The lock's x coordinate is a hash output, re-derived on chain, so nobody holds its key. The digest is computed in the contract and bound to the payout address. | `not a break` revert | live, see `PROOF.md` §4 |
+| T16 | A witness equivocates and keeps its bond, or unbonds before it can be slashed | `slashEquivocation` checks both ML-DSA-87 cosignatures with `pqcVerify`. Unbonding waits for a delay. | slashed on chain | live, see `PROOF.md` §4 |
 | T14 | An embargoed fix leaks, or the vendor quietly ships a different fix | Only holders of the ML-KEM-1024 key can open it, AEAD rejects tampering, and the sealed blob's hash is committed in the log before release | open fails, or "commitment in log: NO" | `mlkem1024_seal_open` |
 
 ## Failure cases
@@ -34,7 +36,7 @@ Each row below names a test in `crates/kazashi-core/src/tests.rs`, run with `car
 - **Key leak (witness).**
   - One witness alone cannot pass the k-of-n check.
   - If it equivocates, the watcher alarms (T10).
-  - Slashing that witness's bond on chain is **roadmap**: the `WitnessBond` contract is not built.
+  - Its bond is slashed on chain (T16).
 - **Failed call.**
   - Every chain call goes through `scripts/qtx.sh`, which waits for inclusion and fails on any non-zero code.
   - The CLI records a pack in the log only after the chain's posted-data commitment equals the pack's SHA-256.
@@ -47,5 +49,6 @@ Each row below names a test in `crates/kazashi-core/src/tests.rs`, run with `car
 - The device trusts its own policy: vendor, observer, witness and switch keys. Shipping that policy safely is out of scope.
 - Rules 7 and 9 need facts derived from reading the whole log (revocations, the sunset, observations). The CLI reads the whole log. A small device would need those facts proven to it; that is roadmap.
 - Entry time is the QoreChain block time of the post. QoreChain validators sign blocks with Ed25519 (classical). A Q-Day attacker that also controls validators could try to rewrite history that **nobody has seen**. Witnesses' ML-DSA-87 cosignatures over checkpoints are the post-quantum anchor for history they have seen.
-- The automatic Q-Day switch (Proof of Break bounty in an EVM contract) is **not built**. The sunset is posted manually by a trusted switch key.
+- The sunset **log entry** is posted by a trusted switch key after the contract's sunset (either trigger), and it references the contract transaction. Devices trust that key; a device cannot read the EVM itself.
+- Proof of Break needs the claim's secp256k1 signature to be made on a classical key with no post-quantum record. The lock is such a key by construction.
 - The browser page hashes files locally and shows verdicts computed by the Rust checker at export time. It does not run the checker in the browser.

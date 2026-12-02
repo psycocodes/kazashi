@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 
 const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = join(HERE, "..");
-const STATE = join(HERE, "switch.json");
+const STATE = join(HERE, process.env.SWITCH_STATE || "switch.json"); // switch-sunset.json = the instance used for the sunset drill
 const { abi, bytecode } = JSON.parse(readFileSync(join(HERE, "KazashiSwitch.json"), "utf8"));
 const provider = new ethers.JsonRpcProvider("https://evm-testnet.qore.host", 9800);
 const wallet = new ethers.Wallet(process.env.DEPLOYER_KEY, provider);

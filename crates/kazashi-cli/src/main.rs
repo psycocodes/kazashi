@@ -42,8 +42,8 @@ enum Cmd {
     EmbargoSeal { #[arg(long)] key: String, #[arg(long, required = true)] to: Vec<String>, artifact: String, input: PathBuf, output: PathBuf },
     /// Open an embargoed patch with a device maker's ML-KEM-1024 key.
     EmbargoOpen { #[arg(long)] key: String, input: PathBuf, output: PathBuf },
-    /// Post the sunset entry (manual Q-Day switch).
-    Sunset { #[arg(long)] key: String },
+    /// Post the sunset entry. --tx is the switch contract transaction (manual k-of-n, or a Proof of Break claim).
+    Sunset { #[arg(long)] key: String, #[arg(long, default_value = "")] tx: String, #[arg(long)] proof_of_break: bool },
     /// Witness: cosign the current checkpoint.
     Cosign { #[arg(long)] key: String },
     /// Print the current C2SP checkpoint.
@@ -257,9 +257,12 @@ fn main() -> Result<()> {
             std::fs::write(&output, &plain)?;
             println!("opened {} B; commitment in log: {}", plain.len(), if committed { "yes" } else { "NO" });
         }
-        Cmd::Sunset { key } => {
+        Cmd::Sunset { key, tx, proof_of_break } => {
             let seed = ml_seed(&key)?;
-            let e = entry(&seed, Kind::Sunset, "sunset", "", 0, 0, 0, [0; 32], vec![1; 33]);
+            let r: [u8; 32] = if tx.is_empty() { [0; 32] } else { hex::decode(tx.trim_start_matches("0x"))?.try_into().map_err(|_| anyhow::anyhow!("tx is 32 bytes"))? };
+            // ext = trigger (0 = Proof of Break, 1 = manual) | reference to the switch transaction
+            let ext = [&[u8::from(!proof_of_break)][..], &r].concat();
+            let e = entry(&seed, Kind::Sunset, "sunset", "", 0, 0, 0, [0; 32], ext);
             post(cli.offline, &seed, vec![e], &format!("sunset (manual) by {key}"))?;
         }
         Cmd::Cosign { key } => {

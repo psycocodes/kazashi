@@ -5,7 +5,11 @@
 > - The key handover entry carries the new key's **id**, not the 2,592 B key, so it fits one post (§6.1). The full key is in QoreChain's PQC key registry.
 > - Embargo sealing is ML-KEM-1024 + ChaCha20-Poly1305, sealed to one device maker per call.
 > - Track mapping follows the organisers' clinic, not §12: **withdrawal** is a real qledger-v1 rollup withdrawal; the **watchtower** re-executes rollup batches and files fraud proofs. See README.
-> - Not built (roadmap): the EVM contracts (§8 Q-Day switch with Proof of Break and the pot, §9 witness bond and slashing), the WASM browser checker, the QEMU no_std clip, observer automation (§10.5), LMS. The manual sunset exists as a log entry signed by a switch key.
+> - §8 and §9 are built as one contract, `KazashiSwitch`:
+>   - The lock ladder has one rung (rung 0).
+>   - The witness bond's unbonding is two steps: `startUnbond`, then `unbond` after the delay.
+>   - The slashing evidence is the two signed C2SP cosignature texts; the contract compares their origin, size and root lines.
+> - Not built (roadmap): the WASM browser checker, the QEMU no_std clip, observer automation (§10.5), LMS, and the lock ladder beyond rung 0.
 
 
 > **Kazashi remembers what software was real before Q-Day.**
