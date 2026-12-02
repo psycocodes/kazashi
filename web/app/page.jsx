@@ -150,9 +150,9 @@ export default function Home() {
             <div className="head" data-rise>
               <p className="kicker">Use it</p>
               <h2>With the tools you already run.</h2>
-              <p>Observers record npm and Arch packages after checking the registry or packager signature. Your installs are then checked against the log.</p>
+              <p>Observers record npm, Arch, Ubuntu and Homebrew packages after checking the registry's or packager's own signature or hash. Your installs are then checked against the log.</p>
             </div>
-            <div className="cols" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(280px,1fr))" }} data-rise>
+            <div className="cols four" data-rise>
               <div>
                 <h3>npm</h3>
                 <p>Check every package in a lockfile before <code>npm ci</code>.</p>
@@ -164,11 +164,17 @@ export default function Home() {
                 <pre className="code"><code>integrations/pacman/install.sh</code></pre>
               </div>
               <div>
-                <h3>Anything else</h3>
-                <p>One command on any file. Exit code 0 means install.</p>
-                <pre className="code"><code>kazashi init && kazashi check firmware.bin</code></pre>
+                <h3>Ubuntu and Debian</h3>
+                <p>An apt hook checks each <code>.deb</code> before dpkg unpacks it.</p>
+                <pre className="code"><code>integrations/apt/install.sh</code></pre>
+              </div>
+              <div>
+                <h3>macOS</h3>
+                <p>Wraps <code>brew install</code>: every bottle is checked first.</p>
+                <pre className="code"><code>kazashi-brew install jq</code></pre>
               </div>
             </div>
+            <p className="note-sm" data-rise>Anything else: <code>kazashi init && kazashi check firmware.bin</code>. Exit code 0 means install.</p>
           </div>
         </section>
 

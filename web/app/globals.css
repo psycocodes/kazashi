@@ -69,8 +69,8 @@ section.block{padding:120px 0;border-top:1px solid var(--rule)}
 .dark code{color:#f5f5f7}
 
 /* three or four plain columns separated by hairlines */
-.cols{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--rule)}
-.cols.four{grid-template-columns:repeat(4,1fr)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--rule)}
+.cols.four{grid-template-columns:repeat(4,minmax(0,1fr))}
 .cols > div{padding:28px 28px 8px 0}
 .cols > div + div{padding-left:28px;border-left:1px solid var(--rule)}
 .cols h3{font-size:19px;margin:0 0 8px}
@@ -78,7 +78,7 @@ section.block{padding:120px 0;border-top:1px solid var(--rule)}
 .cols .n{font:500 12px var(--mono);color:var(--muted);display:block;margin-bottom:14px}
 .cols .tile{height:168px;margin:0 0 18px;background:var(--bg2);border-radius:14px;overflow:hidden}
 .dark .cols .tile{background:#111}
-@media (max-width:900px){.cols,.cols.four{grid-template-columns:1fr 1fr}.cols > div:nth-child(odd){padding-left:0;border-left:0}.cols > div:nth-child(n+3){border-top:1px solid var(--rule)}.dark .cols > div:nth-child(n+3){border-top-color:rgba(255,255,255,.14)}}
+@media (max-width:900px){.cols,.cols.four{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cols > div:nth-child(odd){padding-left:0;border-left:0}.cols > div:nth-child(n+3){border-top:1px solid var(--rule)}.dark .cols > div:nth-child(n+3){border-top-color:rgba(255,255,255,.14)}}
 @media (max-width:600px){.cols,.cols.four{grid-template-columns:1fr}.cols > div,.cols > div + div{padding:24px 0 4px;border-left:0}.cols > div + div{border-top:1px solid var(--rule)}.dark .cols > div + div{border-top-color:rgba(255,255,255,.14)}}
 
 /* two-column feature with art */
@@ -117,6 +117,7 @@ section.block{padding:120px 0;border-top:1px solid var(--rule)}
 /* code snippets */
 .code{background:var(--bg2);border-radius:14px;padding:18px 20px;margin:16px 0;overflow-x:auto;font:400 13px/1.7 var(--mono);color:var(--ink2)}
 .code code{font-size:inherit}
+.cols .code{white-space:pre-wrap;overflow-wrap:anywhere;padding:14px 16px}
 .dark .code{background:#111;color:#e8e8ed}
 
 /* final */
