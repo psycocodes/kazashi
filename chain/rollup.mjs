@@ -3,7 +3,8 @@
 // usage: node chain/rollup.mjs <deposit|withdraw-post|batch|status|execute|post-file> [args]
 import {
   RestClient, QledgerLedger, planQledgerBatch, qledgerKeypairFromSeed, signQledgerTx,
-  encodeQledgerTx, qledgerWithdrawalProof, bytesToHex, hexToBytes,
+  encodeQledgerTx, qledgerWithdrawalProof, bytesToHex, hexToBytes, fetchQledgerEntries,
+  buildQledgerFraudProof, executeQledger, qledgerAccumulate, EMPTY_INBOX_ACC,
 } from "@qorechain/rdk";
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync, existsSync, appendFileSync } from "node:fs";
@@ -94,7 +95,48 @@ if (cmd === "deposit") {
   const args = ["tx", "rdk", "execute-withdrawal", ROLLUP, String(b.index), String(w.index), w.recipient, "uqor", String(w.amount)];
   if (proof) args.push("--proof", proof);
   tx(`execute withdrawal #${w.index} of batch ${b.index} (${w.amount}uqor)`, args);
+} else if (cmd === "bad-batch") {
+  // Fraud drill: submit the next batch with a wrong state root, so the watchtower has something to catch.
+  const plan = await planQledgerBatch(rest, { chainId: CHAIN_ID, rollupId: ROLLUP, submitter: OPERATOR, ledger: ledgerFrom(s.ledger) });
+  const i = plan.input, wrong = Uint8Array.from(i.stateRoot); wrong[0] ^= 0xff;
+  const args = ["tx", "rdk", "submit-batch", ROLLUP, String(i.batchIndex), bytesToHex(wrong),
+    "--prev-state-root", bytesToHex(i.prevStateRoot), "--tx-count", String(i.txCount), "--inbox-end", String(i.inboxEnd),
+    "--data-hash", bytesToHex(i.dataHash)];
+  if (i.withdrawalsRoot.length) args.push("--withdrawals-root", bytesToHex(i.withdrawalsRoot));
+  tx(`submit WRONG batch ${i.batchIndex} (state root flipped) for the fraud drill`, args, "2500000");
+} else if (cmd === "watchtower") {
+  // Re-execute every batch from the chain's own inbox data; challenge any wrong root with a fraud proof.
+  // usage: watchtower [--challenge] [--follow]
+  const challenge = process.argv.includes("--challenge"), follow = process.argv.includes("--follow");
+  const seen = new Set();
+  do {
+    const batches = [];
+    for (let b = 0; ; b++) { try { batches.push(await rest.getBatch(ROLLUP, b)); } catch { break; } }
+    let parent = new QledgerLedger(), acc = EMPTY_INBOX_ACC, pos = 0;
+    for (const b of batches) {
+      if (b.status === "rejected") continue; // rejected batches rolled the inbox back
+      const entries = await fetchQledgerEntries(rest, { chainId: CHAIN_ID, rollupId: ROLLUP, from: pos, to: b.inboxEnd, accFrom: acc });
+      const { proof, honest } = buildQledgerFraudProof({ chainId: CHAIN_ID, rollupId: ROLLUP }, parent, acc, entries);
+      const ok = bytesToHex(honest.stateRoot) === b.stateRoot.toLowerCase()
+        && (honest.withdrawalsRoot.length ? bytesToHex(honest.withdrawalsRoot) : "") === (b.withdrawalsRoot || "").toLowerCase();
+      const key = `${b.batchIndex}:${b.status}:${ok}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        console.log(`batch ${b.batchIndex} [${b.status}] inbox ${b.inboxStart}..${b.inboxEnd} entries ${entries.length}: ${ok ? "OK, roots match re-execution" : "WRONG ROOT"}`);
+      }
+      if (!ok && b.status === "submitted" && challenge) {
+        const f = join(HERE, `fraud-${b.batchIndex}.hex`);
+        writeFileSync(f, bytesToHex(proof));
+        tx(`challenge batch ${b.batchIndex} with a ${proof.length} B fraud proof`, ["tx", "rdk", "challenge-batch", ROLLUP, String(b.batchIndex), "--proof", bytesToHex(proof)], "3000000");
+      }
+      if (!ok) break; // later batches build on a wrong one
+      // advance: the honest post-state is the parent of the next batch
+      const next = parent.clone(); executeQledger({ chainId: CHAIN_ID, rollupId: ROLLUP }, next, entries); parent = next;
+      acc = qledgerAccumulate({ chainId: CHAIN_ID, rollupId: ROLLUP, from: pos, accFrom: acc, entries }); pos = b.inboxEnd;
+    }
+    if (follow) await new Promise((ok) => setTimeout(ok, 15000));
+  } while (follow);
 } else {
-  console.error("usage: node chain/rollup.mjs <deposit|withdraw-post|post-file|batch|status|execute>");
+  console.error("usage: node chain/rollup.mjs <deposit|withdraw-post|post-file|batch|bad-batch|watchtower|status|execute>");
   process.exit(2);
 }

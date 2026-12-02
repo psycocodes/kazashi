@@ -59,7 +59,11 @@ enum Cmd {
 fn home() -> PathBuf {
     std::env::var_os("KAZASHI_HOME").map(PathBuf::from).unwrap_or_else(|| ".kazashi".into())
 }
+/// KAZASHI_NOW overrides the clock (simulations only).
 fn now() -> u64 {
+    if let Some(t) = std::env::var("KAZASHI_NOW").ok().and_then(|v| v.parse().ok()) {
+        return t;
+    }
     SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_secs()
 }
 fn read_json<T: serde::de::DeserializeOwned + Default>(p: &Path) -> Result<T> {
