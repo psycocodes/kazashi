@@ -6,3 +6,4 @@ chain/withdraw.bin
 keys/
 .kazashi/
 demo/*.opened
+.playwright-mcp/

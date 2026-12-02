@@ -35,6 +35,7 @@ Cosmos-lane links open the chain's REST record. EVM hashes can be looked up on `
 | Time (UTC) | Action | Tx |
 |---|---|---|
 | 19:03:51 | submit batch 1 (inbox_end 7, 5 entries, 0 withdrawals) | [`903318C3283722A9…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/903318C3283722A9F30850511DB9E52DE4331DD11B7224F155CAAE9A27C393A9) |
+| 19:21:45 | submit batch 2 (inbox_end 11, 4 entries, 0 withdrawals) | [`7955383F850AF382…`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/7955383F850AF382EF18A2F4036372EB365420A70E4291331E5F3368D9305942) |
 
 ## 4. EVM: KazashiSwitch (Proof of Break, pot, witness slashing, manual sunset)
 

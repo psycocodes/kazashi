@@ -109,6 +109,11 @@
    "time": "2026-12-02T19:10:00.000Z",
    "label": "EVM setup: open EVM window with the ML-DSA-87 key (7200 blocks, 20 txs, 50 QOR)",
    "hash": "958A355C3E84CCF285E484BE7663DB4E16ED4C286F450C2E94F8182D7DE556B9"
+  },
+  {
+   "time": "2026-12-02T19:21:45.035Z",
+   "label": "submit batch 2 (inbox_end 11, 4 entries, 0 withdrawals)",
+   "hash": "7955383F850AF382EF18A2F4036372EB365420A70E4291331E5F3368D9305942"
   }
  ],
  "switch": {
@@ -121,6 +126,18 @@
    "address": "0x9222721F318724FCfB72862225DA8b14DA4f19E8",
    "lock": "0xE0f260E1485f5ee9E65FaF8A5Ea47f8eb4D651fe",
    "ctr": 1
+  }
+ },
+ "receipt": {
+  "batch": 2,
+  "valid": true,
+  "checks": {
+   "rollupLayerBinding": true,
+   "batchStateRoot": true,
+   "anchorOnChain": true,
+   "creatorAuthority": true,
+   "pqcSignature": true,
+   "chainBinding": true
   }
  }
 }
