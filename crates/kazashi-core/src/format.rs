@@ -155,7 +155,7 @@ pub fn observed_ext(source: &str, classical_alg: u8, classical_sig: &[u8], class
     o
 }
 
-/// Key handover ext: old classical pk, old key's sig over new pk, new ML-DSA-87 pk.
+/// Key handover ext: old classical pk, old key's sig over the new key id, new ML-DSA-87 key id.
 pub fn handover_ext(old_pk: &[u8], old_sig_over_new: &[u8], new_pk: &[u8]) -> Vec<u8> {
     let mut o = Vec::new();
     put_lp(&mut o, old_pk);

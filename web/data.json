@@ -1,0 +1,177 @@
+{
+  "alarms": [],
+  "checkpoint": {
+    "body": "kazashi.qorechain/diana\n6\nbpNWxfntJf34qLfqQvbjQCZ5pW44LMNuLEUVq/Hw1bg=\n",
+    "cosigs": [
+      {
+        "key": "601c1a6556da0f09",
+        "name": "w0",
+        "time": 1796238200
+      },
+      {
+        "key": "f8fc0bfded0ca854",
+        "name": "w1",
+        "time": 1796238200
+      }
+    ],
+    "size": 6
+  },
+  "checks": [
+    {
+      "digest": "a173f198a0fc8ef986b4a0765552f2bec4a2b785a852f70f900151515efa933d",
+      "file": "kazashios-ota-1.0.bin",
+      "result": "REFUSED: NOT_SETTLED"
+    },
+    {
+      "digest": "819a95589dca7a6ce9d91aaef4a48d20c44cf5f45f391ada89a4ba7567554149",
+      "file": "kazashios-ota-1.1.bin",
+      "result": "REFUSED: NOT_SETTLED"
+    },
+    {
+      "digest": "795f596cd2b2ab15d646ce22723b9afce38aedd71ede81b48387a30e85eecc34",
+      "file": "kazashios-ota-1.1-tampered.bin",
+      "result": "REFUSED: NOT_IN_LOG (Level 0)"
+    },
+    {
+      "digest": "a1179b4910bd8ecb054f20f9ba08bf39ae96e8beff3bbd19f609164a91a882aa",
+      "file": "left-pad-1.3.0.tgz",
+      "result": "REFUSED: NOT_SETTLED"
+    }
+  ],
+  "generated": 1796238202,
+  "packs": [
+    {
+      "bytes": 4941,
+      "entries": [
+        {
+          "artifact": "key-handover",
+          "digest": "453f2dc6e86adb88bd6b902d175e9785eaf7e2a9588f70189862cbf463a13693",
+          "epoch": 0,
+          "index": 0,
+          "kind": "KeyHandover",
+          "leaf": "37aed6f22e12bf46ebe5451ce3e7ff69dc7ae96caae5c26d7f846f3187a1ecc1",
+          "seq": 0,
+          "version": ""
+        }
+      ],
+      "height": 11162634,
+      "inbox_seq": 3,
+      "root": "37aed6f22e12bf46ebe5451ce3e7ff69dc7ae96caae5c26d7f846f3187a1ecc1",
+      "signer": "acme",
+      "time": 1796238155,
+      "tx": "7C44A2B7BB78A93836A61681330CF8AAD64EBC9B4D1924BC2657A65F91F94C3E"
+    },
+    {
+      "bytes": 4921,
+      "entries": [
+        {
+          "artifact": "kazashios-ota",
+          "digest": "a173f198a0fc8ef986b4a0765552f2bec4a2b785a852f70f900151515efa933d",
+          "epoch": 0,
+          "index": 1,
+          "kind": "Release",
+          "leaf": "c15f9bd35d5899a13bd9c1c0b37a6228a4cb3d77389a9f80a7d5acc09bf2fdb0",
+          "seq": 1,
+          "version": "1.0"
+        },
+        {
+          "artifact": "kazashios-ota",
+          "digest": "819a95589dca7a6ce9d91aaef4a48d20c44cf5f45f391ada89a4ba7567554149",
+          "epoch": 0,
+          "index": 2,
+          "kind": "Release",
+          "leaf": "a64c17ac53aed3add41ddfd0994d68d75f4f9b0c46e6ab60380ab2df65ebe4b8",
+          "seq": 2,
+          "version": "1.1"
+        }
+      ],
+      "height": 11162641,
+      "inbox_seq": 4,
+      "root": "69143d619fb52bcc7da79c8abb3ae08657ea8d66aa30fdd17d5221c1c7b0006c",
+      "signer": "acme",
+      "time": 1796238165,
+      "tx": "0496E6BB88AD6311FF26BCAAE30FD7DB173A4D7BF865D2BDB57204CEE018CE0B"
+    },
+    {
+      "bytes": 4857,
+      "entries": [
+        {
+          "artifact": "npm:left-pad",
+          "digest": "a1179b4910bd8ecb054f20f9ba08bf39ae96e8beff3bbd19f609164a91a882aa",
+          "epoch": 0,
+          "index": 3,
+          "kind": "Observed",
+          "leaf": "f0c83536b4ea348c9f3758a89cd2aa11ef9ad562d19de95633b7c63357b5cd8c",
+          "seq": 0,
+          "version": "1.3.0"
+        }
+      ],
+      "height": 11162648,
+      "inbox_seq": 5,
+      "root": "f0c83536b4ea348c9f3758a89cd2aa11ef9ad562d19de95633b7c63357b5cd8c",
+      "signer": "obs-a",
+      "time": 1796238175,
+      "tx": "52055BE1A198F769043993BA6DA09CF5B35F99F6A386B98B8BD4A0509E862896"
+    },
+    {
+      "bytes": 4857,
+      "entries": [
+        {
+          "artifact": "npm:left-pad",
+          "digest": "a1179b4910bd8ecb054f20f9ba08bf39ae96e8beff3bbd19f609164a91a882aa",
+          "epoch": 0,
+          "index": 4,
+          "kind": "Observed",
+          "leaf": "a3fe75db6fd566adb3e8b87707a0d7637d14fb243d1cde2635da1f6c0b3c4f9d",
+          "seq": 0,
+          "version": "1.3.0"
+        }
+      ],
+      "height": 11162654,
+      "inbox_seq": 6,
+      "root": "a3fe75db6fd566adb3e8b87707a0d7637d14fb243d1cde2635da1f6c0b3c4f9d",
+      "signer": "obs-b",
+      "time": 1796238184,
+      "tx": "99133E711B14B0C2A9332837194B6C556F3B452DC9C9D9E8AC8416E3270D1FAE"
+    },
+    {
+      "bytes": 4882,
+      "entries": [
+        {
+          "artifact": "kazashios-ota",
+          "digest": "7cdf8b60694b80cd369baba1d2010e1a8e852eb8f64a8831e995163332e6b7f8",
+          "epoch": 0,
+          "index": 5,
+          "kind": "EmbargoCommit",
+          "leaf": "c7d7ce2601a4210e493688f8e297b4fc4f68c3410dcbb35f71d8987bfddf83c2",
+          "seq": 0,
+          "version": "embargoed"
+        }
+      ],
+      "height": 11162661,
+      "inbox_seq": 7,
+      "root": "c7d7ce2601a4210e493688f8e297b4fc4f68c3410dcbb35f71d8987bfddf83c2",
+      "signer": "acme",
+      "time": 1796238195,
+      "tx": "55BFD9B912612DFD60A182FD8D74BF1135AD8CFE0AF09BFE756DD0DB62723890"
+    }
+  ],
+  "revoked": [],
+  "rollup": "kazashi-1",
+  "sunset_index": null,
+  "tree_root": "6e9356c5f9ed25fdf8a8b7ea42f6e3402679a56e382cc36e2c4515abf1f0d5b8",
+  "witnesses": [
+    {
+      "key": "601c1a6556da0f09",
+      "name": "w0"
+    },
+    {
+      "key": "f8fc0bfded0ca854",
+      "name": "w1"
+    },
+    {
+      "key": "c7d2058828029393",
+      "name": "w2"
+    }
+  ]
+}

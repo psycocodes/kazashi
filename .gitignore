@@ -4,3 +4,5 @@ chain/state.json
 chain/withdraw.bin
 *.key
 keys/
+.kazashi/
+demo/*.opened

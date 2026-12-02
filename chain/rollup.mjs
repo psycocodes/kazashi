@@ -61,7 +61,16 @@ if (cmd === "deposit") {
   tx(`post signed L2 withdrawal ${amount}uqor -> ${OPERATOR}`, ["tx", "rdk", "post-data", ROLLUP, `@${f}`]);
   s.l2nonce += 1; save(s);
 } else if (cmd === "post-file") {
-  tx(process.argv[4] || `post ${process.argv[3]}`, ["tx", "rdk", "post-data", ROLLUP, `@${process.argv[3]}`]);
+  // Prints one JSON line {tx,height,time,seq,data_hash} for the kazashi CLI to record.
+  const hash = tx(process.argv[4] || `post ${process.argv[3]}`, ["tx", "rdk", "post-data", ROLLUP, `@${process.argv[3]}`]);
+  let r;
+  for (let i = 0; i < 15 && !r; i++) {
+    const res = await fetch(`https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/${hash}`);
+    if (res.ok) r = (await res.json()).tx_response; else await new Promise((ok) => setTimeout(ok, 2000));
+  }
+  const ev = r.events.find((e) => e.type === "rdk_data_posted");
+  const at = Object.fromEntries(ev.attributes.map((a) => [a.key, a.value]));
+  console.log(JSON.stringify({ tx: hash, height: Number(r.height), time: Math.floor(Date.parse(r.timestamp) / 1000), seq: Number(at.sequence), data_hash: at.data_hash }));
 } else if (cmd === "batch") {
   const plan = await planQledgerBatch(rest, { chainId: CHAIN_ID, rollupId: ROLLUP, submitter: OPERATOR, ledger: ledgerFrom(s.ledger) });
   const i = plan.input;
