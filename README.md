@@ -11,6 +11,7 @@ Built for the QoreChain "Build Before Q-Day" hackathon, Protocol Builders track.
 - **Network:** QoreChain testnet `qorechain-diana`.
 - **Rollup:** `kazashi-1` (qledger-v1, optimistic, based).
 - **Our testnet address:** `qor1kt6ftg3tetd7srnnu0xpshwtgmvuc06z8jzw9q`. Its account is hybrid: secp256k1 plus a registered ML-DSA-87 key, and every transaction is hybrid-signed.
+- **Source:** https://github.com/psycocodes/kazashi
 - **Every transaction hash:** [`PROOF.md`](PROOF.md).
 
 ## Protocol Builders requirements
