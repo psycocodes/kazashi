@@ -52,6 +52,10 @@ enum Cmd {
     Check { file: PathBuf, #[arg(long)] now: Option<u64>, #[arg(long)] dry: bool },
     /// Watcher: re-verify every pack, checkpoint and cosignature; --chain compares against QoreChain.
     Watch { #[arg(long)] ci: Option<PathBuf>, #[arg(long)] chain: bool },
+    /// Print a key's ML-DSA-87 public key (hex).
+    Pubkey { name: String },
+    /// ML-DSA-87-sign hex bytes with a key (pure, empty context: what pqcVerify checks).
+    Sign { #[arg(long)] key: String, msg_hex: String },
     /// Write web/data.json for the website.
     ExportWeb { #[arg(long, default_value = "web/data.json")] out: PathBuf, files: Vec<PathBuf> },
 }
@@ -338,6 +342,8 @@ fn main() -> Result<()> {
                 std::process::exit(4);
             }
         }
+        Cmd::Pubkey { name } => println!("{}", hex::encode(pq::public_key(&ml_seed(&name)?))),
+        Cmd::Sign { key, msg_hex } => println!("{}", hex::encode(pq::sign(&ml_seed(&key)?, &hex::decode(msg_hex)?))),
         Cmd::ExportWeb { out, files } => {
             let (log, policy) = (load_log()?, load_policy()?);
             let names: Vec<&Named> = policy.vendors.iter().chain(&policy.observers).chain(&policy.switch_keys).collect();
