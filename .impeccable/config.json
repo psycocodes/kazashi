@@ -8,6 +8,21 @@
         "value": "geist",
         "createdAt": "2026-12-02T19:35:17.606Z",
         "reason": "user explicitly asked for Geist in this session's frontend request"
+      },
+      {
+        "rule": "overused-font",
+        "value": "geist mono",
+        "createdAt": "2026-12-02T19:56:50.658Z",
+        "reason": "user explicitly asked for Geist (family incl. Geist Mono) in this session"
+      },
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "web/index.html"
+        ],
+        "createdAt": "2026-12-02T20:03:39.152Z",
+        "reason": "user asked to highlight the headline word (Q-Day) in this session"
       }
     ]
   }
