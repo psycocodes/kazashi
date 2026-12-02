@@ -134,6 +134,27 @@ if (cmd === "deposit") {
     "--data-hash", bytesToHex(i.dataHash)];
   if (i.withdrawalsRoot.length) args.push("--withdrawals-root", bytesToHex(i.withdrawalsRoot));
   tx(`submit WRONG batch ${i.batchIndex} (state root flipped) for the fraud drill`, args, "2500000");
+} else if (cmd === "dump-posts") {
+  // Every Kazashi pack ever posted to the rollup, read back from QoreChain itself (no Kazashi server involved).
+  // fetchQledgerEntries checks each payload against the chain's inbox accumulator. Prints one JSON line per pack.
+  const inbox = await rest.getInbox(ROLLUP);
+  const entries = await fetchQledgerEntries(rest, { chainId: CHAIN_ID, rollupId: ROLLUP, from: 0, to: inbox.headSequence, accFrom: EMPTY_INBOX_ACC });
+  const RPC = "https://rpc-testnet.qore.host";
+  const blocks = new Map();
+  const block = async (h) => {
+    if (!blocks.has(h)) blocks.set(h, await (await fetch(`${RPC}/block?height=${h}`)).json());
+    return blocks.get(h).result.block;
+  };
+  const { createHash } = await import("node:crypto");
+  for (const [k, e] of entries.entries()) {
+    const p = Buffer.from(e.payload);
+    if (p.subarray(0, 4).toString() !== "KZPK") continue;
+    const b = await block(Number(e.height));
+    // the tx that carried it: the block tx whose bytes contain the payload
+    const raw = (b.data.txs || []).map((t) => Buffer.from(t, "base64")).find((t) => t.includes(p));
+    const tx = raw ? createHash("sha256").update(raw).digest("hex").toUpperCase() : "";
+    console.log(JSON.stringify({ seq: k + 1, height: Number(e.height), time: Math.floor(Date.parse(b.header.time) / 1000), tx, payload: p.toString("hex") }));
+  }
 } else if (cmd === "fraud-drill") {
   // One tx, two messages: a batch with a flipped state root, then our watchtower's fraud proof against it.
   // Bundling guarantees our challenge is the one the chain judges (other testnet watchtowers react within a block).

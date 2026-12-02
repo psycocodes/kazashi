@@ -58,6 +58,11 @@ enum Cmd {
     Sign { #[arg(long)] key: String, msg_hex: String },
     /// Sign hex bytes with a qorechaind PQC key file (expanded ML-DSA-87 secret key, hex), e.g. a rollup anchor.
     SignQorechaind { keyfile: PathBuf, msg_hex: String },
+    /// First run on a new machine: fetch the trust policy and the witnesses' signed checkpoints, then rebuild the log from QoreChain.
+    Init { #[arg(long, default_value = "https://kazashi.vercel.app")] site: String },
+    /// Rebuild the log from QoreChain: every Kazashi pack posted to the rollup, checked against the chain's inbox accumulator.
+    /// --feed merges witness-signed checkpoints from a URL or file (the published log.json).
+    Sync { #[arg(long)] feed: Option<String> },
     /// Write web/public/data.json for the website.
     ExportWeb { #[arg(long, default_value = "web/public/data.json")] out: PathBuf, files: Vec<PathBuf> },
 }
@@ -163,6 +168,57 @@ fn post(offline: bool, seed: &[u8; 32], entries: Vec<Entry>, label: &str) -> Res
     println!("{label}: pack {} B, {} entries, root {}, tx {tx} (inbox #{seq})", bytes.len(), pack.entries.len(), hex::encode(pack.root));
     log.packs.push(PostedPack { pack, tx, height, time, inbox_seq: seq });
     write_json(&home().join("log.json"), &log)
+}
+
+fn fetch_to(url: &str, out: &Path) -> Result<()> {
+    let st = Command::new("curl").args(["-fsSL", "-o", out.to_str().unwrap(), url]).status()?;
+    ensure!(st.success(), "could not download {url}");
+    Ok(())
+}
+
+/// Rebuild packs from the chain (via the RDK in chain/rollup.mjs), keep checkpoints that match, merge a witness feed.
+fn sync(feed: Option<String>) -> Result<()> {
+    let root = std::env::var("KAZASHI_REPO").unwrap_or_else(|_| ".".into());
+    let out = Command::new("node").args([&format!("{root}/chain/rollup.mjs"), "dump-posts"]).stderr(std::process::Stdio::inherit()).output()?;
+    ensure!(out.status.success(), "reading the rollup failed");
+    let mut log = load_log()?;
+    let mut packs = Vec::new();
+    for line in String::from_utf8(out.stdout)?.lines().filter(|l| l.starts_with('{')) {
+        let v: serde_json::Value = serde_json::from_str(line)?;
+        let bytes = hex::decode(v["payload"].as_str().unwrap_or_default())?;
+        let Ok(pack) = Pack::decode(&bytes) else {
+            println!("skipping inbox #{}: not a valid Kazashi pack", v["seq"]);
+            continue;
+        };
+        packs.push(PostedPack {
+            pack,
+            tx: v["tx"].as_str().unwrap_or_default().into(),
+            height: v["height"].as_u64().unwrap_or_default(),
+            time: v["time"].as_u64().unwrap_or_default(),
+            inbox_seq: v["seq"].as_u64().unwrap_or_default(),
+        });
+    }
+    log.packs = packs;
+    if let Some(feed) = feed {
+        let f = home().join("feed.json");
+        if feed.starts_with("http") { fetch_to(&feed, &f)?; } else { std::fs::copy(&feed, &f)?; }
+        let other: Log = serde_json::from_slice(&std::fs::read(&f)?)?;
+        for cp in other.checkpoints {
+            if !log.checkpoints.contains(&cp) { log.checkpoints.push(cp); }
+        }
+    }
+    // keep only checkpoints that describe a prefix of the log we just rebuilt from the chain
+    let leaves = log.leaves();
+    let before = log.checkpoints.len();
+    log.checkpoints.retain(|(cp, _)| (cp.size as usize) <= leaves.len() && merkle::root(&leaves[..cp.size as usize]) == cp.root);
+    let dropped = before - log.checkpoints.len();
+    write_json(&home().join("log.json"), &log)?;
+    let alarms = log.watch(&load_policy()?, None);
+    println!("synced from QoreChain: {} packs, {} entries; {} witness checkpoints match the chain{}",
+        log.packs.len(), leaves.len(), log.checkpoints.len(),
+        if dropped > 0 { format!(", {dropped} dropped (not a prefix of the chain's log)") } else { String::new() });
+    for a in &alarms { println!("ALARM {a:?}"); }
+    Ok(())
 }
 
 fn main() -> Result<()> {
@@ -346,6 +402,18 @@ fn main() -> Result<()> {
                 std::process::exit(4);
             }
         }
+        Cmd::Init { site } => {
+            let pol = home().join("policy.json");
+            if pol.exists() {
+                println!("keeping existing {}", pol.display());
+            } else {
+                fetch_to(&format!("{site}/policy.json"), &pol)?;
+                println!("trust policy from {site}/policy.json -> {} (pin these keys in production)", pol.display());
+            }
+            sync(Some(format!("{site}/log.json")))?;
+            println!("ready: try `kazashi check <file>`");
+        }
+        Cmd::Sync { feed } => sync(feed)?,
         Cmd::Pubkey { name } => println!("{}", hex::encode(pq::public_key(&ml_seed(&name)?))),
         Cmd::Sign { key, msg_hex } => println!("{}", hex::encode(pq::sign(&ml_seed(&key)?, &hex::decode(msg_hex)?))),
         Cmd::SignQorechaind { keyfile, msg_hex } => {

@@ -13,3 +13,4 @@ $K watch --chain
 $K export-web demo/kazashios-ota-1.1.bin demo/kazashios-ota-1.0.bin demo/kazashios-ota-1.1-tampered.bin demo/left-pad-1.3.0.tgz demo/left-pad-1.3.1-forged.tgz demo/fix-1.2.bin
 python3 scripts/proof.py
 mkdir -p log && cp "$KAZASHI_HOME/log.json" "$KAZASHI_HOME/policy.json" log/
+cp "$KAZASHI_HOME/log.json" "$KAZASHI_HOME/policy.json" web/public/   

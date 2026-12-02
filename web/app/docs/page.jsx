@@ -22,6 +22,8 @@ function Code({ children }) {
 }
 
 const CLI = [
+  ["init [--site URL]", "First run: fetch the trust policy and witness checkpoints, then rebuild the log from QoreChain."],
+  ["sync [--feed URL|file]", "Rebuild the log from QoreChain and merge witness-signed checkpoints."],
   ["keygen <name> [--kem] [--ecdsa]", "Make an ML-DSA-87 key (plus an ML-KEM-1024 or secp256k1 key) under keys/."],
   ["trust <vendor|observer|witness|switch> <name>", "Add a public key to this device's trust policy."],
   ["release --key K ART VER SEQ FILE …", "Sign one release pack (any number of entries) and post it to the rollup."],
@@ -82,12 +84,18 @@ cargo test --release           # 15 tests, one attack per refusal reason
             <h3>2. Try the whole flow locally, no chain (1 minute)</h3>
             <Code>{`scripts/demo.sh --offline     # keys, release pack, observers, embargo, witnesses, watcher, checks`}</Code>
             <h3>3. Check a file against the live testnet log</h3>
-            <Code>{`export KAZASHI_HOME=$PWD/.kazashi
-mkdir -p $KAZASHI_HOME && cp log/log.json log/policy.json $KAZASHI_HOME/
-./target/release/kazashi watch --chain                 # re-verify the published log against QoreChain
+            <Code>{`./target/release/kazashi init                    # trust policy + witness checkpoints, then rebuild the log from QoreChain
+#   synced from QoreChain: 10 packs, 11 entries; 3 witness checkpoints match the chain
 ./target/release/kazashi check demo/kazashios-ota-1.1.bin
-#   ACCEPTED demo/kazashios-ota-1.1.bin as L2: kazashios-ota 1.1 (seq 2), log #2 in tree 11, tx 0496E6BB…`}</Code>
-            <p><code>watch --chain</code> recomputes every pack's SHA-256 and compares it with the commitment QoreChain stored in the rollup inbox, so you don't have to trust the copy in the repository.</p>
+#   ACCEPTED demo/kazashios-ota-1.1.bin as L2: kazashios-ota 1.1 (seq 2), log #2 in tree 11, tx 0496E6BB…
+./target/release/kazashi check demo/kazashios-ota-1.0.bin
+#   REFUSED demo/kazashios-ota-1.0.bin: REVOKED`}</Code>
+            <p>
+              <code>init</code> downloads two things from this site: the trust policy (which vendor, observer, witness and switch keys to trust) and the
+              witnesses' signed checkpoints. Everything else comes from QoreChain: every release pack is read back from the rollup and checked against
+              the chain's own inbox commitments, and a checkpoint is kept only if it matches the log rebuilt from the chain. Run <code>kazashi sync</code> to
+              refresh. In production, ship the trust policy with the device instead of downloading it.
+            </p>
             <h3>4. Publish your own releases on testnet</h3>
             <p>You need <code>qorechaind</code> v3.2.10, a funded testnet account, and an ML-DSA-87 key registered for it (<code>qorechaind tx pqc gen-key</code>, then <code>register-key-v2 dilithium5 … hybrid</code>). Every transaction is hybrid-signed by <code>scripts/qtx.sh</code>.</p>
             <Code>{`export KAZASHI_FROM=<your key name> KAZASHI_PQC=<your pqc key name> KAZASHI_REPO=$PWD

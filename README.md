@@ -170,9 +170,10 @@ node chain/switch.mjs deploy | fund 5 | claim-test | bond w2 | slash w2 | status
 SWITCH_STATE=switch-sunset.json node chain/switch.mjs deploy && SWITCH_STATE=switch-sunset.json node chain/switch.mjs sunset
 ```
 
-Device check:
+Device check (a fresh machine rebuilds the log from QoreChain):
 
 ```sh
+kazashi init                                        # trust policy + witness checkpoints, then sync from the chain
 kazashi check demo/kazashios-ota-1.1.bin            # ACCEPTED as L2 ... / REFUSED <CODE>
 kazashi check demo/kazashios-ota-1.1-tampered.bin   # REFUSED: NOT_IN_LOG
 ```
